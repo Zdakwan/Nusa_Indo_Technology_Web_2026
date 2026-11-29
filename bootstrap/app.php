@@ -12,9 +12,9 @@
 |             4. Penanganan error global
 |
 | CARA EDIT:
-|   - Tambah middleware baru? → tambahkan alias di $middleware->alias([...])
-|   - Ubah redirect setelah login? → edit bagian redirectUsersTo / redirectGuestsTo
-|   - Ubah penanganan error (mis. 419)? → edit blok withExceptions
+|   - Tambah middleware baru? â†’ tambahkan alias di $middleware->alias([...])
+|   - Ubah redirect setelah login? â†’ edit bagian redirectUsersTo / redirectGuestsTo
+|   - Ubah penanganan error (mis. 419)? â†’ edit blok withExceptions
 |==========================================================================
 */
 
@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Auth;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        // ─── Daftar file route yang digunakan ───────────────────────────
+        // â”€â”€â”€ Daftar file route yang digunakan â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Tambah file route baru? Daftarkan di sini.
         web: __DIR__.'/../routes/web.php',       // Route halaman web (browser)
         api: __DIR__.'/../routes/api.php',       // Route API (JSON / mobile)
@@ -39,15 +39,15 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
-        // ─── Percayai semua proxy (penting untuk Vercel/CDN) ────────────
+        // â”€â”€â”€ Percayai semua proxy (penting untuk Vercel/CDN) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         $middleware->trustProxies(at: '*');
 
-        // ─── Jalankan SecurityHeaders di setiap request ─────────────────
+        // â”€â”€â”€ Jalankan SecurityHeaders di setiap request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // File: app/Http/Middleware/SecurityHeaders.php
         // Fungsi: Tambah header keamanan (X-Frame-Options, HSTS, dll)
         $middleware->append(SecurityHeaders::class);
 
-        // ─── Daftarkan alias middleware ──────────────────────────────────
+        // â”€â”€â”€ Daftarkan alias middleware â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Alias ini dipakai di routes/web.php dengan ->middleware('alias')
         //
         // Cara pakai di route:
@@ -60,23 +60,23 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'single.device'  => EnsureSingleDeviceSession::class, // Paksa 1 perangkat
         ]);
 
-        // ─── Redirect jika belum login (guest) ──────────────────────────
-        // Jika akses /admin/* → arahkan ke halaman login admin
-        // Jika akses route lain → arahkan ke halaman login client
+        // â”€â”€â”€ Redirect jika belum login (guest) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // Jika akses /admin/* â†’ arahkan ke halaman login admin
+        // Jika akses route lain â†’ arahkan ke halaman login client
         $middleware->redirectGuestsTo(fn (Request $request) =>
             $request->is('admin/*') ? route('admin.login') : route('login')
         );
 
-        // ─── Redirect jika sudah login (auth) ───────────────────────────
-        // Jika sudah login sebagai admin → arahkan ke dashboard admin
-        // Jika sudah login sebagai client → arahkan ke dashboard client
+        // â”€â”€â”€ Redirect jika sudah login (auth) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // Jika sudah login sebagai admin â†’ arahkan ke dashboard admin
+        // Jika sudah login sebagai client â†’ arahkan ke dashboard client
         $middleware->redirectUsersTo(fn (Request $request) =>
             Auth::guard('admin')->check() ? route('admin.dashboard') : route('dashboard')
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
-        // ─── Tangani error 419 (CSRF token expired) ─────────────────────
+        // â”€â”€â”€ Tangani error 419 (CSRF token expired) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Error ini muncul jika form dibiarkan terlalu lama terbuka.
         // Alih-alih halaman error kosong, kita kembalikan ke form dengan pesan.
         $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response) {
@@ -88,7 +88,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             return $response;
         });
 
-        // ─── Render JSON untuk request API ──────────────────────────────
+        // â”€â”€â”€ Render JSON untuk request API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Jika request berasal dari /api/* atau Accept: application/json,
         // error dikembalikan sebagai JSON bukan HTML.
         $exceptions->shouldRenderJsonWhen(fn (Request $request, \Throwable $e) =>
@@ -97,8 +97,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })
     ->create();
 
-// ─── Lokasi folder storage ───────────────────────────────────────────────
+// â”€â”€â”€ Lokasi folder storage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Bisa dikonfigurasi lewat env APP_STORAGE, default ke folder storage/ biasa
-$app->useStoragePath($_ENV['APP_STORAGE'] ?? base_path('storage'));
+$storagePath = $_ENV['APP_STORAGE'] ?? $_SERVER['APP_STORAGE'] ?? getenv('APP_STORAGE');
+$app->useStoragePath((is_string($storagePath) && $storagePath !== '') ? $storagePath : base_path('storage'));
 
 return $app;
