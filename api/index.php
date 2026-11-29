@@ -1,5 +1,8 @@
 <?php
 
+ini_set('display_errors', '0');
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 $vercelEnv = [
     'APP_STORAGE'        => '/tmp/storage',
     'VIEW_COMPILED_PATH' => '/tmp/views',
