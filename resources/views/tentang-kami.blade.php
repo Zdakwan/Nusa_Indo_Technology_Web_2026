@@ -106,6 +106,7 @@
         .nit-social-ig:hover { background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); border-color: transparent; color: #ffffff; }
         .nit-social-li:hover { background-color: #0a66c2; border-color: #0a66c2; color: #ffffff; }
         .nit-social-gh:hover { background-color: #181717; border-color: rgba(255, 255, 255, 0.45); color: #ffffff; }
+        .nit-social-tt:hover { background: linear-gradient(135deg, #010101 0%, #1f1f1f 65%, #fe2c55 100%); border-color: rgba(37, 244, 238, 0.55); color: #ffffff; }
     </style>
 
     <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl"></div>
@@ -142,7 +143,8 @@
                     $igUrl = $safeUrl($anggota->instagram ?? null);
                     $liUrl = $safeUrl($anggota->linkedin ?? null);
                     $ghUrl = $safeUrl($anggota->github ?? null);
-                    $hasAnySocial = (bool) ($igUrl || $liUrl || $ghUrl);
+                    $ttUrl = $safeUrl($anggota->tiktok ?? null);
+                    $hasAnySocial = (bool) ($igUrl || $liUrl || $ghUrl || $ttUrl);
                 @endphp
 
                 <article
@@ -173,7 +175,7 @@
                                 <span class="text-[10px] text-slate-300/90">{{ $hasAnySocial ? 'Klik ikon' : 'Segera hadir' }}</span>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid {{ $ttUrl ? 'grid-cols-4 gap-1.5' : 'grid-cols-3 gap-2' }}">
                                 @if($igUrl)
                                     <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
                                        class="nit-social-btn nit-social-ig flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/10 border border-white/15 text-white"
@@ -214,6 +216,15 @@
                                         <i class="fab fa-github text-base"></i>
                                         <span class="text-[10px] font-medium">GitHub</span>
                                     </span>
+                                @endif
+
+                                @if($ttUrl)
+                                    <a href="{{ $ttUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                       class="nit-social-btn nit-social-tt flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/10 border border-white/15 text-white"
+                                       title="TikTok {{ $anggota->nama }}">
+                                        <i class="fab fa-tiktok text-base"></i>
+                                        <span class="text-[10px] font-semibold tracking-wide">TikTok</span>
+                                    </a>
                                 @endif
                             </div>
                         </div>

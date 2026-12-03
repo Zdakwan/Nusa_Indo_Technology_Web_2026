@@ -76,6 +76,7 @@ class TentangKamiController extends Controller
             'instagram' => 'nullable|string|max:255',
             'linkedin' => 'nullable|string|max:255',
             'github' => 'nullable|string|max:255',
+            'tiktok' => 'nullable|string|max:255',
         ], [
             'foto.max' => 'Gagal: Ukuran foto anggota terlalu besar. Maksimal 2 MB.',
             'foto.mimes' => 'Format foto harus berupa: png, jpg, jpeg, gif, atau bmp.',
@@ -86,6 +87,7 @@ class TentangKamiController extends Controller
             $data['instagram'] = $this->normalizeSocialUrl($data['instagram'] ?? null, 'instagram');
             $data['linkedin']  = $this->normalizeSocialUrl($data['linkedin'] ?? null, 'linkedin');
             $data['github']    = $this->normalizeSocialUrl($data['github'] ?? null, 'github');
+            $data['tiktok']    = $this->normalizeSocialUrl($data['tiktok'] ?? null, 'tiktok');
 
             if ($request->hasFile('foto')) {
                 $this->ensureLongTextColumn(AnggotaTim::class, 'foto');
@@ -124,6 +126,7 @@ class TentangKamiController extends Controller
             'instagram' => 'nullable|string|max:255',
             'linkedin' => 'nullable|string|max:255',
             'github' => 'nullable|string|max:255',
+            'tiktok' => 'nullable|string|max:255',
         ], [
             'foto.max' => 'Gagal: Ukuran foto anggota terlalu besar. Maksimal 2 MB.',
             'foto.mimes' => 'Format foto harus berupa: png, jpg, jpeg, gif, atau bmp.',
@@ -134,6 +137,7 @@ class TentangKamiController extends Controller
             $data['instagram'] = $this->normalizeSocialUrl($data['instagram'] ?? null, 'instagram');
             $data['linkedin']  = $this->normalizeSocialUrl($data['linkedin'] ?? null, 'linkedin');
             $data['github']    = $this->normalizeSocialUrl($data['github'] ?? null, 'github');
+            $data['tiktok']    = $this->normalizeSocialUrl($data['tiktok'] ?? null, 'tiktok');
 
             if ($request->hasFile('foto')) {
                 $this->ensureLongTextColumn(AnggotaTim::class, 'foto');
@@ -269,7 +273,7 @@ class TentangKamiController extends Controller
     {
         try {
             $table = (new AnggotaTim())->getTable();
-            foreach (['instagram', 'linkedin', 'github'] as $col) {
+            foreach (['instagram', 'linkedin', 'github', 'tiktok'] as $col) {
                 $exists = DB::selectOne("SHOW COLUMNS FROM `{$table}` LIKE ?", [$col]);
                 if (!$exists) {
                     DB::statement("ALTER TABLE `{$table}` ADD COLUMN `{$col}` VARCHAR(255) NULL");
@@ -289,7 +293,7 @@ class TentangKamiController extends Controller
         if (preg_match('/^https?:\/\//i', $val)) {
             return $val;
         }
-        if (preg_match('/^(www\.)?(instagram\.com|linkedin\.com|github\.com)\//i', $val)) {
+        if (preg_match('/^(www\.)?(instagram\.com|linkedin\.com|github\.com|tiktok\.com)\//i', $val)) {
             return 'https://' . ltrim($val, '/');
         }
         $handle = ltrim($val, '@/');
@@ -297,6 +301,7 @@ class TentangKamiController extends Controller
             'instagram' => 'https://instagram.com/' . $handle,
             'linkedin'  => 'https://linkedin.com/in/' . $handle,
             'github'    => 'https://github.com/' . $handle,
+            'tiktok'    => 'https://www.tiktok.com/@' . $handle,
             default     => 'https://' . $handle,
         };
     }

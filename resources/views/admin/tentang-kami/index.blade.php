@@ -242,7 +242,7 @@ Struktur Tim Kami</h2>
                         <td class="px-6 py-4 text-sm text-gray-800 font-bold">{{ $item->nama }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $item->jabatan }}</td>
                         <td class="px-6 py-4 text-center space-x-2">
-                            <button type="button" onclick="openEditModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama }}" data-jabatan="{{ $item->jabatan }}" data-instagram="{{ $item->instagram ?? '' }}" data-linkedin="{{ $item->linkedin ?? '' }}" data-github="{{ $item->github ?? '' }}" class="text-blue-500 hover:text-blue-700">
+                            <button type="button" onclick="openEditModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama }}" data-jabatan="{{ $item->jabatan }}" data-instagram="{{ $item->instagram ?? '' }}" data-linkedin="{{ $item->linkedin ?? '' }}" data-github="{{ $item->github ?? '' }}" data-tiktok="{{ $item->tiktok ?? '' }}" class="text-blue-500 hover:text-blue-700">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <form action="{{ route('admin.tentang-kami.tim.destroy', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus data ini?')">
@@ -278,7 +278,7 @@ Struktur Tim Kami</h2>
                 <label class="block text-sm font-medium mb-1">Jabatan</label>
                 <input type="text" name="jabatan" value="{{ old('jabatan') }}" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
                     <input type="text" name="instagram" value="{{ old('instagram') }}" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
@@ -290,6 +290,10 @@ Struktur Tim Kami</h2>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
                     <input type="text" name="github" value="{{ old('github') }}" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-tiktok text-gray-900 mr-1"></i> TikTok</label>
+                    <input type="text" name="tiktok" value="{{ old('tiktok') }}" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
                 </div>
             </div>
             <div class="mb-6">
@@ -339,7 +343,7 @@ Struktur Tim Kami</h2>
                 <label class="block text-sm font-medium mb-1">Jabatan</label>
                 <input type="text" id="edit_jabatan" name="jabatan" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
                     <input type="text" id="edit_instagram" name="instagram" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
@@ -351,6 +355,10 @@ Struktur Tim Kami</h2>
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
                     <input type="text" id="edit_github" name="github" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-tiktok text-gray-900 mr-1"></i> TikTok</label>
+                    <input type="text" id="edit_tiktok" name="tiktok" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
                 </div>
             </div>
             <div class="mb-6">
@@ -442,6 +450,7 @@ Struktur Tim Kami</h2>
         if (document.getElementById('edit_instagram')) document.getElementById('edit_instagram').value = btn.getAttribute('data-instagram') || '';
         if (document.getElementById('edit_linkedin')) document.getElementById('edit_linkedin').value = btn.getAttribute('data-linkedin') || '';
         if (document.getElementById('edit_github')) document.getElementById('edit_github').value = btn.getAttribute('data-github') || '';
+        if (document.getElementById('edit_tiktok')) document.getElementById('edit_tiktok').value = btn.getAttribute('data-tiktok') || '';
         document.getElementById('editForm').action = "{{ url('admin/tentang-kami/tim') }}/" + btn.getAttribute('data-id');
 
         const editInput = document.getElementById('input-foto-edit-tim');
