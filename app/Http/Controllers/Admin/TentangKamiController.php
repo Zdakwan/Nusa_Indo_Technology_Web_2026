@@ -73,15 +73,23 @@ class TentangKamiController extends Controller
             'nama' => 'required|string|max:255',
             'jabatan' => 'required|string|max:255',
             'foto' => 'nullable|image|mimes:png,jpg,jpeg,gif,bmp|max:2048',
+            'instagram' => 'nullable|string|max:255',
+            'linkedin' => 'nullable|string|max:255',
+            'github' => 'nullable|string|max:255',
         ], [
             'foto.max' => 'Gagal: Ukuran foto anggota terlalu besar. Maksimal 2 MB.',
             'foto.mimes' => 'Format foto harus berupa: png, jpg, jpeg, gif, atau bmp.',
         ]);
 
         try {
+            $this->ensureSocialColumns();
+            $data['instagram'] = $this->normalizeSocialUrl($data['instagram'] ?? null, 'instagram');
+            $data['linkedin']  = $this->normalizeSocialUrl($data['linkedin'] ?? null, 'linkedin');
+            $data['github']    = $this->normalizeSocialUrl($data['github'] ?? null, 'github');
+
             if ($request->hasFile('foto')) {
                 $this->ensureLongTextColumn(AnggotaTim::class, 'foto');
-                $data['foto'] = $this->encodeImageToBase64($request->file('foto'), 500, 70);
+                $data['foto'] = $this->encodeImageToBase64($request->file('foto'), 800, 82);
             }
 
             $this->ensureAutoIncrementId(AnggotaTim::class);
@@ -113,16 +121,24 @@ class TentangKamiController extends Controller
             'nama' => 'required|string|max:255',
             'jabatan' => 'required|string|max:255',
             'foto' => 'nullable|image|mimes:png,jpg,jpeg,gif,bmp|max:2048',
+            'instagram' => 'nullable|string|max:255',
+            'linkedin' => 'nullable|string|max:255',
+            'github' => 'nullable|string|max:255',
         ], [
             'foto.max' => 'Gagal: Ukuran foto anggota terlalu besar. Maksimal 2 MB.',
             'foto.mimes' => 'Format foto harus berupa: png, jpg, jpeg, gif, atau bmp.',
         ]);
 
         try {
+            $this->ensureSocialColumns();
+            $data['instagram'] = $this->normalizeSocialUrl($data['instagram'] ?? null, 'instagram');
+            $data['linkedin']  = $this->normalizeSocialUrl($data['linkedin'] ?? null, 'linkedin');
+            $data['github']    = $this->normalizeSocialUrl($data['github'] ?? null, 'github');
+
             if ($request->hasFile('foto')) {
                 $this->ensureLongTextColumn(AnggotaTim::class, 'foto');
                 $this->deleteLegacyFile($tim->foto);
-                $data['foto'] = $this->encodeImageToBase64($request->file('foto'), 500, 70);
+                $data['foto'] = $this->encodeImageToBase64($request->file('foto'), 800, 82);
             }
 
             $tim->update($data);
@@ -247,5 +263,41 @@ class TentangKamiController extends Controller
                 Log::warning('[TentangKami] Auto-increment skip: ' . $this->shortErrorMessage($e2));
             }
         }
+    }
+
+    private function ensureSocialColumns(): void
+    {
+        try {
+            $table = (new AnggotaTim())->getTable();
+            foreach (['instagram', 'linkedin', 'github'] as $col) {
+                $exists = DB::selectOne("SHOW COLUMNS FROM `{$table}` LIKE ?", [$col]);
+                if (!$exists) {
+                    DB::statement("ALTER TABLE `{$table}` ADD COLUMN `{$col}` VARCHAR(255) NULL");
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('[TentangKami] Auto-add social columns skip: ' . $this->shortErrorMessage($e));
+        }
+    }
+
+    private function normalizeSocialUrl(?string $value, string $platform): ?string
+    {
+        $val = trim((string) $value);
+        if ($val === '') {
+            return null;
+        }
+        if (preg_match('/^https?:\/\//i', $val)) {
+            return $val;
+        }
+        if (preg_match('/^(www\.)?(instagram\.com|linkedin\.com|github\.com)\//i', $val)) {
+            return 'https://' . ltrim($val, '/');
+        }
+        $handle = ltrim($val, '@/');
+        return match ($platform) {
+            'instagram' => 'https://instagram.com/' . $handle,
+            'linkedin'  => 'https://linkedin.com/in/' . $handle,
+            'github'    => 'https://github.com/' . $handle,
+            default     => 'https://' . $handle,
+        };
     }
 }

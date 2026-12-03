@@ -242,7 +242,7 @@ Struktur Tim Kami</h2>
                         <td class="px-6 py-4 text-sm text-gray-800 font-bold">{{ $item->nama }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $item->jabatan }}</td>
                         <td class="px-6 py-4 text-center space-x-2">
-                            <button type="button" onclick="openEditModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama }}" data-jabatan="{{ $item->jabatan }}" class="text-blue-500 hover:text-blue-700">
+                            <button type="button" onclick="openEditModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama }}" data-jabatan="{{ $item->jabatan }}" data-instagram="{{ $item->instagram ?? '' }}" data-linkedin="{{ $item->linkedin ?? '' }}" data-github="{{ $item->github ?? '' }}" class="text-blue-500 hover:text-blue-700">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <form action="{{ route('admin.tentang-kami.tim.destroy', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus data ini?')">
@@ -266,7 +266,7 @@ Struktur Tim Kami</h2>
 
 <!-- MODAL TAMBAH TIM -->
 <div id="tambahModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 flex items-center justify-center">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg mx-4">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         <form action="{{ route('admin.tentang-kami.tim.store') }}" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf
             <h3 class="text-lg font-bold mb-4">Tambah Anggota Tim</h3>
@@ -278,10 +278,24 @@ Struktur Tim Kami</h2>
                 <label class="block text-sm font-medium mb-1">Jabatan</label>
                 <input type="text" name="jabatan" value="{{ old('jabatan') }}" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
+                    <input type="text" name="instagram" value="{{ old('instagram') }}" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-linkedin text-blue-600 mr-1"></i> LinkedIn</label>
+                    <input type="text" name="linkedin" value="{{ old('linkedin') }}" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
+                    <input type="text" name="github" value="{{ old('github') }}" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+            </div>
             <div class="mb-6">
                 <label class="block text-sm font-medium mb-1">Foto (Opsional)</label>
                 <div id="preview-wrapper-tambah-tim" class="mb-2 hidden">
-                    <img id="preview-foto-tambah-tim" src="" alt="Preview Foto Anggota" class="h-24 w-24 object-cover rounded-full border border-gray-200 shadow-sm">
+                    <img id="preview-foto-tambah-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-top rounded-xl border border-gray-200 shadow-sm">
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file"
@@ -292,7 +306,7 @@ Struktur Tim Kami</h2>
                            data-preview-id="preview-foto-tambah-tim"
                            data-wrapper-id="preview-wrapper-tambah-tim"
                            data-recrop-id="btn-recrop-tambah-tim"
-                           data-aspect="1"
+                           data-aspect="0.75"
                            data-title="Sesuaikan Foto Anggota Tim">
                     <button type="button" id="btn-recrop-tambah-tim" onclick="recropInput('input-foto-tambah-tim')" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fas fa-crop-alt mr-1"></i> Crop Ulang
@@ -313,7 +327,7 @@ Struktur Tim Kami</h2>
 
 <!-- MODAL EDIT TIM -->
 <div id="editModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 flex items-center justify-center">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg mx-4">
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         <form id="editForm" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf @method('PUT')
             <h3 class="text-lg font-bold mb-4">Edit Anggota Tim</h3>
@@ -325,10 +339,24 @@ Struktur Tim Kami</h2>
                 <label class="block text-sm font-medium mb-1">Jabatan</label>
                 <input type="text" id="edit_jabatan" name="jabatan" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
+                    <input type="text" id="edit_instagram" name="instagram" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-linkedin text-blue-600 mr-1"></i> LinkedIn</label>
+                    <input type="text" id="edit_linkedin" name="linkedin" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
+                    <input type="text" id="edit_github" name="github" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                </div>
+            </div>
             <div class="mb-6">
                 <label class="block text-sm font-medium mb-1">Update Foto</label>
                 <div id="preview-wrapper-edit-tim" class="mb-2 hidden">
-                    <img id="preview-foto-edit-tim" src="" alt="Preview Foto Anggota" class="h-24 w-24 object-cover rounded-full border border-gray-200 shadow-sm">
+                    <img id="preview-foto-edit-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-top rounded-xl border border-gray-200 shadow-sm">
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file"
@@ -339,7 +367,7 @@ Struktur Tim Kami</h2>
                            data-preview-id="preview-foto-edit-tim"
                            data-wrapper-id="preview-wrapper-edit-tim"
                            data-recrop-id="btn-recrop-edit-tim"
-                           data-aspect="1"
+                           data-aspect="0.75"
                            data-title="Sesuaikan Foto Anggota Tim">
                     <button type="button" id="btn-recrop-edit-tim" onclick="recropInput('input-foto-edit-tim')" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fas fa-crop-alt mr-1"></i> Crop Ulang
@@ -379,7 +407,8 @@ Struktur Tim Kami</h2>
                 <span class="text-xs font-semibold text-gray-600 mr-1">Rasio:</span>
                 <button type="button" onclick="setCropAspect(4/3)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">4:3 (Slider)</button>
                 <button type="button" onclick="setCropAspect(16/9)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">16:9</button>
-                <button type="button" onclick="setCropAspect(1)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">1:1 (Tim)</button>
+                <button type="button" onclick="setCropAspect(3/4)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">3:4 (Potret Tim)</button>
+                <button type="button" onclick="setCropAspect(1)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">1:1</button>
                 <button type="button" onclick="setCropAspect(NaN)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">Bebas</button>
             </div>
 
@@ -410,6 +439,9 @@ Struktur Tim Kami</h2>
     function openEditModal(btn) {
         document.getElementById('edit_nama').value = btn.getAttribute('data-nama');
         document.getElementById('edit_jabatan').value = btn.getAttribute('data-jabatan');
+        if (document.getElementById('edit_instagram')) document.getElementById('edit_instagram').value = btn.getAttribute('data-instagram') || '';
+        if (document.getElementById('edit_linkedin')) document.getElementById('edit_linkedin').value = btn.getAttribute('data-linkedin') || '';
+        if (document.getElementById('edit_github')) document.getElementById('edit_github').value = btn.getAttribute('data-github') || '';
         document.getElementById('editForm').action = "{{ url('admin/tentang-kami/tim') }}/" + btn.getAttribute('data-id');
 
         const editInput = document.getElementById('input-foto-edit-tim');

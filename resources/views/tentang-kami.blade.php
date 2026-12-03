@@ -72,41 +72,209 @@
     <!-- ==============================================
          3. STRUKTUR TIM KAMI
     =============================================== -->
-    <section class="py-16 md:py-24 bg-white">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            <div class="text-center mb-12 md:mb-16">
-                <span class="text-nusaYellow font-bold text-sm tracking-wider uppercase">Di Balik Layar</span>
-                <h2 class="text-3xl md:text-4xl font-extrabold text-nusaNavy mt-3">Struktur Tim Kami</h2>
-                <div class="w-16 h-1.5 bg-nusaYellow mx-auto mt-4 rounded-full"></div>
-                <p class="text-gray-500 mt-6 max-w-2xl mx-auto text-sm md:text-base">Digerakkan oleh para talenta terbaik di bidang rekayasa perangkat lunak, manajemen IT, dan desain kreatif.</p>
-            </div>
+    <section id="struktur-tim" class="relative py-20 md:py-24 bg-gradient-to-b from-white via-slate-50/70 to-white overflow-hidden">
+    <style>
+        .nit-team-card {
+            position: relative;
+            border-radius: 1.25rem;
+            background: #ffffff;
+            border: 1px solid rgba(37, 66, 97, 0.10);
+            box-shadow: 0 12px 32px -14px rgba(15, 33, 54, 0.18);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nit-team-card:focus-visible { outline: 2px solid #f59e0b; outline-offset: 3px; }
+        .nit-team-photo { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease; }
+        .nit-social-drawer { opacity: 0; transform: translateY(18px); pointer-events: none; transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+        .nit-accent-bar { width: 2.25rem; transition: width 0.35s ease; }
+        .nit-toggle-icon { transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease; }
+        @media (hover: hover) and (pointer: fine) {
+            .nit-team-card:hover { transform: translateY(-8px); box-shadow: 0 24px 48px -16px rgba(15, 33, 54, 0.30); border-color: rgba(245, 158, 11, 0.55); }
+            .nit-team-card:hover .nit-team-photo { transform: scale(1.07); }
+            .nit-team-card:hover .nit-social-drawer { opacity: 1; transform: translateY(0); pointer-events: auto; }
+            .nit-team-card:hover .nit-accent-bar { width: 4.5rem; }
+            .nit-team-card:hover .nit-toggle-icon { background-color: #f59e0b; color: #ffffff; transform: rotate(15deg) scale(1.06); }
+        }
+        .nit-team-card.is-active { transform: translateY(-8px); box-shadow: 0 24px 48px -16px rgba(15, 33, 54, 0.32); border-color: rgba(245, 158, 11, 0.7); }
+        .nit-team-card.is-active .nit-team-photo { transform: scale(1.07); filter: brightness(0.92); }
+        .nit-team-card.is-active .nit-social-drawer { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .nit-team-card.is-active .nit-accent-bar { width: 4.5rem; }
+        .nit-team-card.is-active .nit-toggle-icon { background-color: #f59e0b; color: #ffffff; transform: rotate(45deg); }
+        .nit-social-btn { transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease; }
+        .nit-social-btn:hover { transform: translateY(-2px); }
+        .nit-social-ig:hover { background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); border-color: transparent; color: #ffffff; }
+        .nit-social-li:hover { background-color: #0a66c2; border-color: #0a66c2; color: #ffffff; }
+        .nit-social-gh:hover { background-color: #181717; border-color: rgba(255, 255, 255, 0.45); color: #ffffff; }
+    </style>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
-                @forelse($tim as $anggota)
-                    <div class="text-center group">
-                        <div class="w-40 h-40 md:w-48 md:h-48 mx-auto mb-6 rounded-full overflow-hidden border-4 border-gray-50 shadow-lg relative bg-nusaNavy/5">
-                            @if($anggota->foto)
-                                <img src="{{ (str_starts_with($anggota->foto, 'data:') ? $anggota->foto : asset('storage/' . $anggota->foto)) }}" alt="{{ $anggota->nama }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center text-gray-300 text-5xl">
-                                    <i class="fas fa-user-tie"></i>
-                                </div>
-                            @endif
-                        </div>
-                        <h3 class="text-xl font-extrabold text-nusaNavy mb-1">{{ $anggota->nama }}</h3>
-                        <p class="text-nusaYellow font-semibold text-sm">
-                            <i class="fas fa-briefcase mr-1"></i> {{ $anggota->jabatan }}
-                        </p>
-                    </div>
-                @empty
-                    <div class="col-span-full text-center text-gray-400 py-12 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
-                        <i class="fas fa-users-slash text-4xl mb-3"></i>
-                        <p>Belum ada data anggota tim yang ditambahkan di Dashboard Admin.</p>
-                    </div>
-                @endforelse
-            </div>
+    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#254261]/10 blur-3xl"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200/70 text-[#f59e0b] text-xs font-bold tracking-[0.18em] uppercase mb-3">
+                <i class="fas fa-users text-[11px]"></i> Di Balik Layar
+            </span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-[#152a42] tracking-tight">Struktur Tim Kami</h2>
+            <div class="w-16 h-1 bg-gradient-to-r from-[#f59e0b] to-amber-300 rounded-full mx-auto mt-4 mb-5"></div>
+            <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                Digerakkan oleh para talenta terbaik di bidang rekayasa perangkat lunak, manajemen IT, dan desain kreatif.
+                <span class="block mt-1 text-xs text-slate-400">Klik atau sentuh foto anggota untuk melihat profil media sosial.</span>
+            </p>
         </div>
-    </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+            @forelse($tim as $anggota)
+                @php
+                    $rawFoto = trim((string) ($anggota->foto ?? ''));
+                    if ($rawFoto === '') {
+                        $photoUrl = 'https://ui-avatars.com/api/?name=' . urlencode($anggota->nama ?? 'Tim') . '&background=254261&color=ffffff&size=600&bold=true';
+                    } elseif (str_starts_with($rawFoto, 'data:') || preg_match('/^https?:\/\//i', $rawFoto)) {
+                        $photoUrl = $rawFoto;
+                    } elseif (str_starts_with($rawFoto, 'images/') || str_starts_with($rawFoto, '/images/')) {
+                        $photoUrl = asset(ltrim($rawFoto, '/'));
+                    } else {
+                        $photoUrl = asset('storage/' . ltrim($rawFoto, '/'));
+                    }
+
+                    $safeUrl = fn (?string $u): ?string => (($u = trim((string) $u)) !== '' && preg_match('/^https?:\/\//i', $u)) ? $u : null;
+                    $igUrl = $safeUrl($anggota->instagram ?? null);
+                    $liUrl = $safeUrl($anggota->linkedin ?? null);
+                    $ghUrl = $safeUrl($anggota->github ?? null);
+                    $hasAnySocial = (bool) ($igUrl || $liUrl || $ghUrl);
+                @endphp
+
+                <article
+                    class="nit-team-card group flex flex-col overflow-hidden"
+                    role="button"
+                    tabindex="0"
+                    aria-expanded="false"
+                    aria-label="Lihat media sosial {{ $anggota->nama }}"
+                    onclick="nitToggleTeamCard(this, event)"
+                    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nitToggleTeamCard(this,event);}"
+                >
+                    <div class="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-br from-[#1b314a] via-[#254261] to-[#0f2136]">
+                        <img
+                            src="{{ $photoUrl }}"
+                            alt="{{ $anggota->nama }}"
+                            loading="lazy"
+                            class="nit-team-photo w-full h-full object-cover object-[50%_22%]"
+                        >
+                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b192b]/95 via-[#0b192b]/35 to-transparent"></div>
+
+                        <div class="nit-toggle-icon absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shadow-md" title="Lihat Media Sosial">
+                            <i class="fas fa-share-nodes text-xs"></i>
+                        </div>
+
+                        <div class="nit-social-drawer absolute inset-x-3 bottom-3 rounded-xl bg-[#0e2036]/85 backdrop-blur-md border border-white/15 p-3.5 text-white shadow-xl">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <span class="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300">Media Sosial</span>
+                                <span class="text-[10px] text-slate-300/90">{{ $hasAnySocial ? 'Klik ikon' : 'Segera hadir' }}</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                @if($igUrl)
+                                    <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                       class="nit-social-btn nit-social-ig flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/10 border border-white/15 text-white"
+                                       title="Instagram {{ $anggota->nama }}">
+                                        <i class="fab fa-instagram text-base"></i>
+                                        <span class="text-[10px] font-semibold tracking-wide">IG</span>
+                                    </a>
+                                @else
+                                    <span onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/5 border border-white/10 text-white/40 cursor-not-allowed" title="Instagram belum ditautkan">
+                                        <i class="fab fa-instagram text-base"></i>
+                                        <span class="text-[10px] font-medium">IG</span>
+                                    </span>
+                                @endif
+
+                                @if($liUrl)
+                                    <a href="{{ $liUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                       class="nit-social-btn nit-social-li flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/10 border border-white/15 text-white"
+                                       title="LinkedIn {{ $anggota->nama }}">
+                                        <i class="fab fa-linkedin-in text-base"></i>
+                                        <span class="text-[10px] font-semibold tracking-wide">LinkedIn</span>
+                                    </a>
+                                @else
+                                    <span onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/5 border border-white/10 text-white/40 cursor-not-allowed" title="LinkedIn belum ditautkan">
+                                        <i class="fab fa-linkedin-in text-base"></i>
+                                        <span class="text-[10px] font-medium">LinkedIn</span>
+                                    </span>
+                                @endif
+
+                                @if($ghUrl)
+                                    <a href="{{ $ghUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                       class="nit-social-btn nit-social-gh flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/10 border border-white/15 text-white"
+                                       title="GitHub {{ $anggota->nama }}">
+                                        <i class="fab fa-github text-base"></i>
+                                        <span class="text-[10px] font-semibold tracking-wide">GitHub</span>
+                                    </a>
+                                @else
+                                    <span onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-lg bg-white/5 border border-white/10 text-white/40 cursor-not-allowed" title="GitHub belum ditautkan">
+                                        <i class="fab fa-github text-base"></i>
+                                        <span class="text-[10px] font-medium">GitHub</span>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 text-center flex-1 flex flex-col items-center justify-between bg-white">
+                        <div>
+                            <div class="nit-accent-bar h-1 bg-gradient-to-r from-[#f59e0b] to-amber-300 rounded-full mx-auto mb-3"></div>
+                            <h3 class="text-base md:text-lg font-extrabold text-[#152a42] leading-snug">{{ $anggota->nama }}</h3>
+                        </div>
+                        <div class="mt-3 flex flex-col items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[#d97706] border border-amber-200/70 text-xs font-semibold">
+                                <i class="fas fa-briefcase text-[11px] text-[#f59e0b]"></i>
+                                {{ $anggota->jabatan }}
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                                <i class="fas fa-hand-pointer text-[10px]"></i>
+                                <span>Ketuk foto untuk medsos</span>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <div class="col-span-full text-center py-12 text-slate-500 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                    Belum ada data anggota tim yang ditampilkan.
+                </div>
+            @endforelse
+        </div>
+    </div>
+
+    <script>
+        function nitToggleTeamCard(card, event) {
+            if (event && event.target.closest('a')) return;
+            const willOpen = !card.classList.contains('is-active');
+            document.querySelectorAll('#struktur-tim .nit-team-card.is-active').forEach(function (other) {
+                other.classList.remove('is-active');
+                other.setAttribute('aria-expanded', 'false');
+            });
+            if (willOpen) {
+                card.classList.add('is-active');
+                card.setAttribute('aria-expanded', 'true');
+            }
+        }
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('#struktur-tim .nit-team-card')) {
+                document.querySelectorAll('#struktur-tim .nit-team-card.is-active').forEach(function (c) {
+                    c.classList.remove('is-active');
+                    c.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('#struktur-tim .nit-team-card.is-active').forEach(function (c) {
+                    c.classList.remove('is-active');
+                    c.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+    </script>
+</section>
 
     <!-- ==============================================
          4. KOLABORASI PENGEMBANGAN (Slider)
