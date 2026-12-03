@@ -203,24 +203,30 @@
         </div>
     </form>
 
-    <!-- BAGIAN 2: MANAJEMEN TIM (Tampil di tengah - order-2) -->
+        <!-- BAGIAN 2: MANAJEMEN TIM (Tampil di tengah - order-2) -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-8 order-2 relative z-10">
+        @if(session('error') || $errors->any())
+            <div id="nit-tim-error-alert" class="mx-6 mt-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+                <strong class="font-semibold">Gagal menyimpan data:</strong>
+                <ul class="mt-1 ml-5 list-disc space-y-0.5">
+                    @if(session('error'))
+                        <li>{{ session('error') }}</li>
+                    @endif
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h2 class="text-lg font-bold text-[#254261]"><i class="fas fa-users mr-2"></i> @if(session('error') || $errors->any())
-    <div id="nit-tim-error-alert" style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:0.875rem 1rem;border-radius:0.75rem;margin-bottom:1rem;font-size:0.875rem;">
-        <strong>Gagal menyimpan data:</strong>
-        <ul style="margin:0.25rem 0 0 1.25rem;list-style:disc;">
-            @if(session('error'))
-                <li>{{ session('error') }}</li>
-            @endif
-            @foreach($errors->all() as $err)
-                <li>{{ $err }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-Struktur Tim Kami</h2>
-            <button type="button" onclick="openModal('tambahModal')" class="inline-flex items-center gap-2 px-4 py-2 bg-[#f59e0b] hover:bg-amber-600 text-white text-sm font-bold rounded-lg">
+            <div>
+                <h2 class="text-lg font-bold text-[#254261]">
+                    <i class="fas fa-users mr-2"></i> Struktur Tim Kami
+                </h2>
+                <p class="text-xs text-gray-500 mt-1">Foto tampil dalam rasio potret 3:4 dengan panel media sosial interaktif di halaman publik.</p>
+            </div>
+            <button type="button" onclick="openModal('tambahModal')" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#f59e0b] hover:bg-amber-600 text-white text-sm font-bold rounded-lg transition shadow-sm">
                 <i class="fas fa-plus"></i> Tambah Anggota
             </button>
         </div>
@@ -229,32 +235,125 @@ Struktur Tim Kami</h2>
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-gray-50 border-b border-gray-100">
-                        <th class="px-6 py-4 text-sm font-semibold text-gray-600 w-16 text-center">No</th>
-                        <th class="px-6 py-4 text-sm font-semibold text-gray-600">Nama Lengkap</th>
-                        <th class="px-6 py-4 text-sm font-semibold text-gray-600">Jabatan</th>
-                        <th class="px-6 py-4 text-sm font-semibold text-gray-600 w-32 text-center">Aksi</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-14 text-center">No</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-24 text-center">Foto</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500">Nama Lengkap</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500">Jabatan</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 text-center">Media Sosial</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-28 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse($tim as $key => $item)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 text-sm text-gray-600 text-center">{{ $loop->iteration }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-800 font-bold">{{ $item->nama }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-600">{{ $item->jabatan }}</td>
-                        <td class="px-6 py-4 text-center space-x-2">
-                            <button type="button" onclick="openEditModal(this)" data-id="{{ $item->id }}" data-nama="{{ $item->nama }}" data-jabatan="{{ $item->jabatan }}" data-instagram="{{ $item->instagram ?? '' }}" data-linkedin="{{ $item->linkedin ?? '' }}" data-github="{{ $item->github ?? '' }}" data-tiktok="{{ $item->tiktok ?? '' }}" class="text-blue-500 hover:text-blue-700">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <form action="{{ route('admin.tentang-kami.tim.destroy', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus data ini?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="text-red-500 hover:text-red-700">
-                                    <i class="fas fa-trash-alt"></i>
+                        @php
+                            $rawFoto = trim((string) ($item->foto ?? ''));
+                            if ($rawFoto === '') {
+                                $photoUrl = 'https://ui-avatars.com/api/?name=' . urlencode($item->nama ?? 'Tim') . '&background=254261&color=ffffff&size=300&bold=true';
+                            } elseif (str_starts_with($rawFoto, 'data:') || preg_match('/^https?:\/\//i', $rawFoto)) {
+                                $photoUrl = $rawFoto;
+                            } elseif (str_starts_with($rawFoto, 'images/') || str_starts_with($rawFoto, '/images/')) {
+                                $photoUrl = asset(ltrim($rawFoto, '/'));
+                            } else {
+                                $photoUrl = asset('storage/' . ltrim($rawFoto, '/'));
+                            }
+
+                            $safeUrl = fn (?string $u): ?string => (($u = trim((string) $u)) !== '' && preg_match('/^https?:\/\//i', $u)) ? $u : null;
+                            $igUrl = $safeUrl($item->instagram ?? null);
+                            $liUrl = $safeUrl($item->linkedin ?? null);
+                            $ghUrl = $safeUrl($item->github ?? null);
+                            $ttUrl = $safeUrl($item->tiktok ?? null);
+                        @endphp
+                        <tr class="hover:bg-gray-50/80 transition">
+                            <td class="px-5 py-3.5 text-sm text-gray-600 text-center font-medium">{{ $loop->iteration }}</td>
+                            <td class="px-5 py-3.5 text-center">
+                                <img
+                                    src="{{ $photoUrl }}"
+                                    alt="{{ $item->nama }}"
+                                    loading="lazy"
+                                    class="js-tim-thumb w-12 h-16 mx-auto rounded-lg object-cover object-[50%_22%] border border-gray-200 shadow-sm bg-slate-100"
+                                >
+                            </td>
+                            <td class="px-5 py-3.5 text-sm text-gray-800 font-bold">{{ $item->nama }}</td>
+                            <td class="px-5 py-3.5 text-sm">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-xs font-semibold">
+                                    <i class="fas fa-briefcase text-[10px] text-amber-500"></i>
+                                    {{ $item->jabatan }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    @if($igUrl)
+                                        <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" title="Instagram: {{ $igUrl }}"
+                                           class="w-8 h-8 rounded-lg bg-pink-50 text-pink-600 hover:bg-pink-600 hover:text-white border border-pink-200/70 flex items-center justify-center transition">
+                                            <i class="fab fa-instagram text-sm"></i>
+                                        </a>
+                                    @else
+                                        <span title="Instagram belum diisi" class="w-8 h-8 rounded-lg bg-gray-50 text-gray-300 border border-gray-100 flex items-center justify-center">
+                                            <i class="fab fa-instagram text-sm"></i>
+                                        </span>
+                                    @endif
+
+                                    @if($liUrl)
+                                        <a href="{{ $liUrl }}" target="_blank" rel="noopener noreferrer" title="LinkedIn: {{ $liUrl }}"
+                                           class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200/70 flex items-center justify-center transition">
+                                            <i class="fab fa-linkedin-in text-sm"></i>
+                                        </a>
+                                    @else
+                                        <span title="LinkedIn belum diisi" class="w-8 h-8 rounded-lg bg-gray-50 text-gray-300 border border-gray-100 flex items-center justify-center">
+                                            <i class="fab fa-linkedin-in text-sm"></i>
+                                        </span>
+                                    @endif
+
+                                    @if($ghUrl)
+                                        <a href="{{ $ghUrl }}" target="_blank" rel="noopener noreferrer" title="GitHub: {{ $ghUrl }}"
+                                           class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-900 hover:text-white border border-slate-200 flex items-center justify-center transition">
+                                            <i class="fab fa-github text-sm"></i>
+                                        </a>
+                                    @else
+                                        <span title="GitHub belum diisi" class="w-8 h-8 rounded-lg bg-gray-50 text-gray-300 border border-gray-100 flex items-center justify-center">
+                                            <i class="fab fa-github text-sm"></i>
+                                        </span>
+                                    @endif
+
+                                    @if($ttUrl)
+                                        <a href="{{ $ttUrl }}" target="_blank" rel="noopener noreferrer" title="TikTok: {{ $ttUrl }}"
+                                           class="w-8 h-8 rounded-lg bg-gray-100 text-gray-900 hover:bg-black hover:text-white border border-gray-200 flex items-center justify-center transition">
+                                            <i class="fab fa-tiktok text-sm"></i>
+                                        </a>
+                                    @else
+                                        <span title="TikTok belum diisi" class="w-8 h-8 rounded-lg bg-gray-50 text-gray-300 border border-gray-100 flex items-center justify-center">
+                                            <i class="fab fa-tiktok text-sm"></i>
+                                        </span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="px-5 py-3.5 text-center whitespace-nowrap space-x-2">
+                                <button type="button"
+                                        onclick="openEditModal(this)"
+                                        data-id="{{ $item->id }}"
+                                        data-nama="{{ $item->nama }}"
+                                        data-jabatan="{{ $item->jabatan }}"
+                                        data-instagram="{{ $item->instagram ?? '' }}"
+                                        data-linkedin="{{ $item->linkedin ?? '' }}"
+                                        data-github="{{ $item->github ?? '' }}"
+                                        data-tiktok="{{ $item->tiktok ?? '' }}"
+                                        title="Edit Anggota"
+                                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition">
+                                    <i class="fas fa-edit text-xs"></i>
                                 </button>
-                            </form>
-                        </td>
-                    </tr>
+                                <form action="{{ route('admin.tentang-kami.tim.destroy', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus anggota tim ini?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" title="Hapus Anggota"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">
+                                        <i class="fas fa-trash-alt text-xs"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
                     @empty
-                    <tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">Belum ada anggota tim.</td></tr>
+                        <tr>
+                            <td colspan="6" class="px-6 py-10 text-center text-gray-500">Belum ada anggota tim.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -265,41 +364,54 @@ Struktur Tim Kami</h2>
 <!-- AKHIR DARI BUNGKUSAN FLEX -->
 
 <!-- MODAL TAMBAH TIM -->
-<div id="tambahModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 flex items-center justify-center">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+<div id="tambahModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <form action="{{ route('admin.tentang-kami.tim.store') }}" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf
-            <h3 class="text-lg font-bold mb-4">Tambah Anggota Tim</h3>
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
-                <input type="text" name="nama" value="{{ old('nama') }}" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b">
+                <h3 class="text-lg font-bold text-[#254261]"><i class="fas fa-user-plus mr-2 text-[#f59e0b]"></i> Tambah Anggota Tim</h3>
+                <button type="button" onclick="closeModal('tambahModal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-1">Jabatan</label>
-                <input type="text" name="jabatan" value="{{ old('jabatan') }}" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
-                    <input type="text" name="instagram" value="{{ old('instagram') }}" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" name="nama" value="{{ old('nama') }}" class="w-full border rounded-lg p-2.5 bg-gray-50 text-sm" required>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-linkedin text-blue-600 mr-1"></i> LinkedIn</label>
-                    <input type="text" name="linkedin" value="{{ old('linkedin') }}" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
-                    <input type="text" name="github" value="{{ old('github') }}" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-tiktok text-gray-900 mr-1"></i> TikTok</label>
-                    <input type="text" name="tiktok" value="{{ old('tiktok') }}" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan</label>
+                    <input type="text" name="jabatan" value="{{ old('jabatan') }}" class="w-full border rounded-lg p-2.5 bg-gray-50 text-sm" required>
                 </div>
             </div>
+
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3.5 mb-4">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Media Sosial (Opsional — isi username atau URL)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
+                        <input type="text" name="instagram" value="{{ old('instagram') }}" placeholder="@username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-linkedin text-blue-600 mr-1"></i> LinkedIn</label>
+                        <input type="text" name="linkedin" value="{{ old('linkedin') }}" placeholder="username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
+                        <input type="text" name="github" value="{{ old('github') }}" placeholder="username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-tiktok text-gray-900 mr-1"></i> TikTok</label>
+                        <input type="text" name="tiktok" value="{{ old('tiktok') }}" placeholder="@username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                </div>
+            </div>
+
             <div class="mb-6">
-                <label class="block text-sm font-medium mb-1">Foto (Opsional)</label>
-                <div id="preview-wrapper-tambah-tim" class="mb-2 hidden">
-                    <img id="preview-foto-tambah-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-top rounded-xl border border-gray-200 shadow-sm">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Foto Potret 3:4 (Opsional)</label>
+                <div id="preview-wrapper-tambah-tim" class="mb-2.5 hidden">
+                    <img id="preview-foto-tambah-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm">
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file"
@@ -311,60 +423,75 @@ Struktur Tim Kami</h2>
                            data-wrapper-id="preview-wrapper-tambah-tim"
                            data-recrop-id="btn-recrop-tambah-tim"
                            data-aspect="0.75"
-                           data-title="Sesuaikan Foto Anggota Tim">
+                           data-title="Sesuaikan Foto Anggota Tim (Potret 3:4)">
                     <button type="button" id="btn-recrop-tambah-tim" onclick="recropInput('input-foto-tambah-tim')" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fas fa-crop-alt mr-1"></i> Crop Ulang
                     </button>
                 </div>
-                <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 2 MB. Format: JPG, PNG, GIF, BMP.</p>
+                <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 2 MB. Format: JPG, PNG, GIF, BMP (Rekomendasi potret 3:4).</p>
                 @error('foto')
                     <span class="text-red-500 text-xs mt-1 block font-bold">{{ $message }}</span>
                 @enderror
             </div>
-            <div class="flex justify-end gap-2 pt-2 border-t">
-                <button type="button" onclick="closeModal('tambahModal')" class="px-4 py-2 border rounded-lg">Batal</button>
-                <button type="submit" class="px-4 py-2 bg-[#f59e0b] text-white rounded-lg font-bold">Simpan</button>
+
+            <div class="flex justify-end gap-2 pt-3 border-t">
+                <button type="button" onclick="closeModal('tambahModal')" class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Batal</button>
+                <button type="submit" class="px-5 py-2 bg-[#f59e0b] hover:bg-amber-600 text-white rounded-lg text-sm font-bold shadow-sm">Simpan</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- MODAL EDIT TIM -->
-<div id="editModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 flex items-center justify-center">
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+<div id="editModal" class="fixed inset-0 z-50 hidden bg-gray-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <form id="editForm" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf @method('PUT')
-            <h3 class="text-lg font-bold mb-4">Edit Anggota Tim</h3>
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
-                <input type="text" id="edit_nama" name="nama" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b">
+                <h3 class="text-lg font-bold text-[#254261]"><i class="fas fa-user-edit mr-2 text-blue-600"></i> Edit Anggota Tim</h3>
+                <button type="button" onclick="closeModal('editModal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-1">Jabatan</label>
-                <input type="text" id="edit_jabatan" name="jabatan" class="w-full border rounded-lg p-2.5 bg-gray-50" required>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
-                    <input type="text" id="edit_instagram" name="instagram" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="edit_nama" name="nama" class="w-full border rounded-lg p-2.5 bg-gray-50 text-sm" required>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-linkedin text-blue-600 mr-1"></i> LinkedIn</label>
-                    <input type="text" id="edit_linkedin" name="linkedin" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
-                    <input type="text" id="edit_github" name="github" placeholder="username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-tiktok text-gray-900 mr-1"></i> TikTok</label>
-                    <input type="text" id="edit_tiktok" name="tiktok" placeholder="@username / URL" class="w-full border rounded-lg p-2 bg-gray-50 text-xs">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan</label>
+                    <input type="text" id="edit_jabatan" name="jabatan" class="w-full border rounded-lg p-2.5 bg-gray-50 text-sm" required>
                 </div>
             </div>
+
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3.5 mb-4">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Media Sosial (Kosongkan untuk menghapus tautan)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-instagram text-pink-500 mr-1"></i> Instagram</label>
+                        <input type="text" id="edit_instagram" name="instagram" placeholder="@username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-linkedin text-blue-600 mr-1"></i> LinkedIn</label>
+                        <input type="text" id="edit_linkedin" name="linkedin" placeholder="username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-github text-gray-800 mr-1"></i> GitHub</label>
+                        <input type="text" id="edit_github" name="github" placeholder="username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1"><i class="fab fa-tiktok text-gray-900 mr-1"></i> TikTok</label>
+                        <input type="text" id="edit_tiktok" name="tiktok" placeholder="@username atau https://..." class="w-full border rounded-lg p-2 bg-white text-xs">
+                    </div>
+                </div>
+            </div>
+
             <div class="mb-6">
-                <label class="block text-sm font-medium mb-1">Update Foto</label>
-                <div id="preview-wrapper-edit-tim" class="mb-2 hidden">
-                    <img id="preview-foto-edit-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-top rounded-xl border border-gray-200 shadow-sm">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Update Foto Potret 3:4</label>
+                <div id="preview-wrapper-edit-tim" class="mb-2.5 hidden flex items-center gap-3">
+                    <img id="preview-foto-edit-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm bg-slate-100">
+                    <span id="preview-caption-edit-tim" class="text-xs text-gray-500 leading-relaxed">Foto saat ini.<br>Pilih file baru jika ingin mengganti.</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file"
@@ -376,7 +503,7 @@ Struktur Tim Kami</h2>
                            data-wrapper-id="preview-wrapper-edit-tim"
                            data-recrop-id="btn-recrop-edit-tim"
                            data-aspect="0.75"
-                           data-title="Sesuaikan Foto Anggota Tim">
+                           data-title="Sesuaikan Foto Anggota Tim (Potret 3:4)">
                     <button type="button" id="btn-recrop-edit-tim" onclick="recropInput('input-foto-edit-tim')" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fas fa-crop-alt mr-1"></i> Crop Ulang
                     </button>
@@ -386,14 +513,14 @@ Struktur Tim Kami</h2>
                     <span class="text-red-500 text-xs mt-1 block font-bold">{{ $message }}</span>
                 @enderror
             </div>
-            <div class="flex justify-end gap-2 pt-2 border-t">
-                <button type="button" onclick="closeModal('editModal')" class="px-4 py-2 border rounded-lg">Batal</button>
-                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold">Perbarui</button>
+
+            <div class="flex justify-end gap-2 pt-3 border-t">
+                <button type="button" onclick="closeModal('editModal')" class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Batal</button>
+                <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm">Perbarui</button>
             </div>
         </form>
     </div>
 </div>
-
 <!-- MODAL CROP / PASKAN FOTO -->
 <div id="cropImageModal" class="fixed inset-0 z-[60] hidden bg-gray-900/75 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -442,26 +569,56 @@ Struktur Tim Kami</h2>
 </div>
 
 <script>
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+    }
+
     function openEditModal(btn) {
-        document.getElementById('edit_nama').value = btn.getAttribute('data-nama');
-        document.getElementById('edit_jabatan').value = btn.getAttribute('data-jabatan');
-        if (document.getElementById('edit_instagram')) document.getElementById('edit_instagram').value = btn.getAttribute('data-instagram') || '';
-        if (document.getElementById('edit_linkedin')) document.getElementById('edit_linkedin').value = btn.getAttribute('data-linkedin') || '';
-        if (document.getElementById('edit_github')) document.getElementById('edit_github').value = btn.getAttribute('data-github') || '';
-        if (document.getElementById('edit_tiktok')) document.getElementById('edit_tiktok').value = btn.getAttribute('data-tiktok') || '';
+        document.getElementById('edit_nama').value = btn.getAttribute('data-nama') || '';
+        document.getElementById('edit_jabatan').value = btn.getAttribute('data-jabatan') || '';
+        document.getElementById('edit_instagram').value = btn.getAttribute('data-instagram') || '';
+        document.getElementById('edit_linkedin').value = btn.getAttribute('data-linkedin') || '';
+        document.getElementById('edit_github').value = btn.getAttribute('data-github') || '';
+        document.getElementById('edit_tiktok').value = btn.getAttribute('data-tiktok') || '';
         document.getElementById('editForm').action = "{{ url('admin/tentang-kami/tim') }}/" + btn.getAttribute('data-id');
 
         const editInput = document.getElementById('input-foto-edit-tim');
-        const editWrap = document.getElementById('preview-wrapper-edit-tim');
-        const editBtn = document.getElementById('btn-recrop-edit-tim');
+        const editWrap  = document.getElementById('preview-wrapper-edit-tim');
+        const editImg   = document.getElementById('preview-foto-edit-tim');
+        const editBtn   = document.getElementById('btn-recrop-edit-tim');
+
         if (editInput) editInput.value = '';
-        if (editWrap) editWrap.classList.add('hidden');
         if (editBtn) editBtn.classList.add('hidden');
+
+        // Ambil thumbnail foto dari baris tabel agar tidak menduplikasi base64 di atribut data-*
+        const rowThumb = btn.closest('tr')?.querySelector('.js-tim-thumb');
+        const currentPhoto = rowThumb ? rowThumb.getAttribute('src') : '';
+
+        if (editImg && editWrap) {
+            if (currentPhoto) {
+                editImg.src = currentPhoto;
+                editWrap.classList.remove('hidden');
+            } else {
+                editImg.src = '';
+                editWrap.classList.add('hidden');
+            }
+        }
 
         openModal('editModal');
     }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeModal('tambahModal');
+            closeModal('editModal');
+        }
+    });
 
     // Buka kembali form tambah tim jika ada error validasi saat Tambah
     @if ($errors->any() && !old('_method') && old('nama'))
