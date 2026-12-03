@@ -77,6 +77,7 @@ class TentangKamiController extends Controller
             'linkedin' => 'nullable|string|max:255',
             'github' => 'nullable|string|max:255',
             'tiktok' => 'nullable|string|max:255',
+            'rasio_foto' => 'nullable|string|in:3/4,1/1,4/5,4/3,16/9,auto',
         ], [
             'foto.max' => 'Gagal: Ukuran foto anggota terlalu besar. Maksimal 2 MB.',
             'foto.mimes' => 'Format foto harus berupa: png, jpg, jpeg, gif, atau bmp.',
@@ -88,6 +89,7 @@ class TentangKamiController extends Controller
             $data['linkedin']  = $this->normalizeSocialUrl($data['linkedin'] ?? null, 'linkedin');
             $data['github']    = $this->normalizeSocialUrl($data['github'] ?? null, 'github');
             $data['tiktok']    = $this->normalizeSocialUrl($data['tiktok'] ?? null, 'tiktok');
+            $data['rasio_foto'] = $data['rasio_foto'] ?? '3/4';
 
             if ($request->hasFile('foto')) {
                 $this->ensureLongTextColumn(AnggotaTim::class, 'foto');
@@ -127,6 +129,7 @@ class TentangKamiController extends Controller
             'linkedin' => 'nullable|string|max:255',
             'github' => 'nullable|string|max:255',
             'tiktok' => 'nullable|string|max:255',
+            'rasio_foto' => 'nullable|string|in:3/4,1/1,4/5,4/3,16/9,auto',
         ], [
             'foto.max' => 'Gagal: Ukuran foto anggota terlalu besar. Maksimal 2 MB.',
             'foto.mimes' => 'Format foto harus berupa: png, jpg, jpeg, gif, atau bmp.',
@@ -138,6 +141,7 @@ class TentangKamiController extends Controller
             $data['linkedin']  = $this->normalizeSocialUrl($data['linkedin'] ?? null, 'linkedin');
             $data['github']    = $this->normalizeSocialUrl($data['github'] ?? null, 'github');
             $data['tiktok']    = $this->normalizeSocialUrl($data['tiktok'] ?? null, 'tiktok');
+            $data['rasio_foto'] = $data['rasio_foto'] ?? '3/4';
 
             if ($request->hasFile('foto')) {
                 $this->ensureLongTextColumn(AnggotaTim::class, 'foto');
@@ -278,6 +282,9 @@ class TentangKamiController extends Controller
                 if (!$exists) {
                     DB::statement("ALTER TABLE `{$table}` ADD COLUMN `{$col}` VARCHAR(255) NULL");
                 }
+            }
+            if (!DB::selectOne("SHOW COLUMNS FROM `{$table}` LIKE 'rasio_foto'")) {
+                DB::statement("ALTER TABLE `{$table}` ADD COLUMN `rasio_foto` VARCHAR(20) NULL DEFAULT '3/4'");
             }
         } catch (\Throwable $e) {
             Log::warning('[TentangKami] Auto-add social columns skip: ' . $this->shortErrorMessage($e));

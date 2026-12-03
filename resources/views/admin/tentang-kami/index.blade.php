@@ -203,7 +203,7 @@
         </div>
     </form>
 
-        <!-- BAGIAN 2: MANAJEMEN TIM (Tampil di tengah - order-2) -->
+            <!-- BAGIAN 2: MANAJEMEN TIM (Tampil di tengah - order-2) -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-8 order-2 relative z-10">
         @if(session('error') || $errors->any())
             <div id="nit-tim-error-alert" class="mx-6 mt-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
@@ -224,9 +224,9 @@
                 <h2 class="text-lg font-bold text-[#254261]">
                     <i class="fas fa-users mr-2"></i> Struktur Tim Kami
                 </h2>
-                <p class="text-xs text-gray-500 mt-1">Foto tampil dalam rasio potret 3:4 dengan panel media sosial interaktif di halaman publik.</p>
+                <p class="text-xs text-gray-500 mt-1">Ukuran rasio foto (1:1, 3:4, 4:5, 4:3, 16:9, atau Bebas) bisa disesuaikan langsung per anggota.</p>
             </div>
-            <button type="button" onclick="openModal('tambahModal')" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#f59e0b] hover:bg-amber-600 text-white text-sm font-bold rounded-lg transition shadow-sm">
+            <button type="button" onclick="openTambahModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#f59e0b] hover:bg-amber-600 text-white text-sm font-bold rounded-lg transition shadow-sm">
                 <i class="fas fa-plus"></i> Tambah Anggota
             </button>
         </div>
@@ -236,7 +236,7 @@
                 <thead>
                     <tr class="bg-gray-50 border-b border-gray-100">
                         <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-14 text-center">No</th>
-                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-24 text-center">Foto</th>
+                        <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 w-28 text-center">Foto</th>
                         <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500">Nama Lengkap</th>
                         <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500">Jabatan</th>
                         <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-500 text-center">Media Sosial</th>
@@ -247,7 +247,8 @@
                     @forelse($tim as $key => $item)
                         @php
                             $rawFoto = trim((string) ($item->foto ?? ''));
-                            if ($rawFoto === '') {
+                            $hasRealFoto = $rawFoto !== '';
+                            if (!$hasRealFoto) {
                                 $photoUrl = 'https://ui-avatars.com/api/?name=' . urlencode($item->nama ?? 'Tim') . '&background=254261&color=ffffff&size=300&bold=true';
                             } elseif (str_starts_with($rawFoto, 'data:') || preg_match('/^https?:\/\//i', $rawFoto)) {
                                 $photoUrl = $rawFoto;
@@ -256,6 +257,19 @@
                             } else {
                                 $photoUrl = asset('storage/' . ltrim($rawFoto, '/'));
                             }
+
+                            $rasioKey = in_array((string) ($item->rasio_foto ?? '3/4'), ['3/4', '1/1', '4/5', '4/3', '16/9', 'auto'], true)
+                                ? (string) ($item->rasio_foto ?? '3/4')
+                                : '3/4';
+                            $thumbClass = match ($rasioKey) {
+                                '1/1'  => 'w-14 h-14',
+                                '4/5'  => 'w-12 h-[60px]',
+                                '4/3'  => 'w-16 h-12',
+                                '16/9' => 'w-20 h-11',
+                                'auto' => 'max-w-[4.5rem] max-h-16 w-auto h-auto',
+                                default => 'w-12 h-16',
+                            };
+                            $rasioLabel = $rasioKey === 'auto' ? 'Bebas' : str_replace('/', ':', $rasioKey);
 
                             $safeUrl = fn (?string $u): ?string => (($u = trim((string) $u)) !== '' && preg_match('/^https?:\/\//i', $u)) ? $u : null;
                             $igUrl = $safeUrl($item->instagram ?? null);
@@ -266,12 +280,15 @@
                         <tr class="hover:bg-gray-50/80 transition">
                             <td class="px-5 py-3.5 text-sm text-gray-600 text-center font-medium">{{ $loop->iteration }}</td>
                             <td class="px-5 py-3.5 text-center">
-                                <img
-                                    src="{{ $photoUrl }}"
-                                    alt="{{ $item->nama }}"
-                                    loading="lazy"
-                                    class="js-tim-thumb w-12 h-16 mx-auto rounded-lg object-cover object-[50%_22%] border border-gray-200 shadow-sm bg-slate-100"
-                                >
+                                <div class="flex flex-col items-center gap-1">
+                                    <img
+                                        src="{{ $photoUrl }}"
+                                        alt="{{ $item->nama }}"
+                                        loading="lazy"
+                                        class="js-tim-thumb {{ $thumbClass }} mx-auto rounded-lg object-cover object-[50%_22%] border border-gray-200 shadow-sm bg-slate-100"
+                                    >
+                                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">{{ $rasioLabel }}</span>
+                                </div>
                             </td>
                             <td class="px-5 py-3.5 text-sm text-gray-800 font-bold">{{ $item->nama }}</td>
                             <td class="px-5 py-3.5 text-sm">
@@ -337,6 +354,8 @@
                                         data-linkedin="{{ $item->linkedin ?? '' }}"
                                         data-github="{{ $item->github ?? '' }}"
                                         data-tiktok="{{ $item->tiktok ?? '' }}"
+                                        data-rasio="{{ $rasioKey }}"
+                                        data-has-foto="{{ $hasRealFoto ? '1' : '0' }}"
                                         title="Edit Anggota"
                                         class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition">
                                     <i class="fas fa-edit text-xs"></i>
@@ -368,6 +387,7 @@
     <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <form action="{{ route('admin.tentang-kami.tim.store') }}" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf
+            <input type="hidden" id="tambah_rasio_foto" name="rasio_foto" value="{{ old('rasio_foto', '3/4') }}">
             <div class="flex items-center justify-between mb-4 pb-3 border-b">
                 <h3 class="text-lg font-bold text-[#254261]"><i class="fas fa-user-plus mr-2 text-[#f59e0b]"></i> Tambah Anggota Tim</h3>
                 <button type="button" onclick="closeModal('tambahModal')" class="text-gray-400 hover:text-gray-600">
@@ -409,9 +429,22 @@
             </div>
 
             <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Foto Potret 3:4 (Opsional)</label>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label class="block text-sm font-medium text-gray-700">Foto &amp; Rasio Ukuran</label>
+                    <div class="flex flex-wrap items-center gap-1">
+                        @foreach(['1/1' => '1:1', '3/4' => '3:4', '4/5' => '4:5', '4/3' => '4:3', '16/9' => '16:9', 'auto' => 'Bebas'] as $rVal => $rText)
+                            <button type="button"
+                                    onclick="setTeamRatio('tambah', '{{ $rVal }}')"
+                                    data-mode="tambah"
+                                    data-ratio="{{ $rVal }}"
+                                    class="js-ratio-pill px-2 py-1 text-[11px] font-semibold rounded-md border transition">
+                                {{ $rText }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
                 <div id="preview-wrapper-tambah-tim" class="mb-2.5 hidden">
-                    <img id="preview-foto-tambah-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm">
+                    <img id="preview-foto-tambah-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm bg-slate-100">
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file"
@@ -422,13 +455,14 @@
                            data-preview-id="preview-foto-tambah-tim"
                            data-wrapper-id="preview-wrapper-tambah-tim"
                            data-recrop-id="btn-recrop-tambah-tim"
+                           data-ratio-mode="tambah"
                            data-aspect="0.75"
-                           data-title="Sesuaikan Foto Anggota Tim (Potret 3:4)">
+                           data-title="Sesuaikan / Crop Foto Anggota Tim">
                     <button type="button" id="btn-recrop-tambah-tim" onclick="recropInput('input-foto-tambah-tim')" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fas fa-crop-alt mr-1"></i> Crop Ulang
                     </button>
                 </div>
-                <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 2 MB. Format: JPG, PNG, GIF, BMP (Rekomendasi potret 3:4).</p>
+                <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 2 MB. Format: JPG, PNG, GIF, BMP. Bisa pilih rasio 1:1, 3:4, 4:5, 4:3, 16:9, atau Bebas.</p>
                 @error('foto')
                     <span class="text-red-500 text-xs mt-1 block font-bold">{{ $message }}</span>
                 @enderror
@@ -447,6 +481,7 @@
     <div class="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <form id="editForm" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf @method('PUT')
+            <input type="hidden" id="edit_rasio_foto" name="rasio_foto" value="3/4">
             <div class="flex items-center justify-between mb-4 pb-3 border-b">
                 <h3 class="text-lg font-bold text-[#254261]"><i class="fas fa-user-edit mr-2 text-blue-600"></i> Edit Anggota Tim</h3>
                 <button type="button" onclick="closeModal('editModal')" class="text-gray-400 hover:text-gray-600">
@@ -488,11 +523,31 @@
             </div>
 
             <div class="mb-6">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Update Foto Potret 3:4</label>
-                <div id="preview-wrapper-edit-tim" class="mb-2.5 hidden flex items-center gap-3">
-                    <img id="preview-foto-edit-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm bg-slate-100">
-                    <span id="preview-caption-edit-tim" class="text-xs text-gray-500 leading-relaxed">Foto saat ini.<br>Pilih file baru jika ingin mengganti.</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <label class="block text-sm font-medium text-gray-700">Foto &amp; Rasio Ukuran</label>
+                    <div class="flex flex-wrap items-center gap-1">
+                        @foreach(['1/1' => '1:1', '3/4' => '3:4', '4/5' => '4:5', '4/3' => '4:3', '16/9' => '16:9', 'auto' => 'Bebas'] as $rVal => $rText)
+                            <button type="button"
+                                    onclick="setTeamRatio('edit', '{{ $rVal }}')"
+                                    data-mode="edit"
+                                    data-ratio="{{ $rVal }}"
+                                    class="js-ratio-pill px-2 py-1 text-[11px] font-semibold rounded-md border transition">
+                                {{ $rText }}
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
+
+                <div id="preview-wrapper-edit-tim" class="mb-3 hidden flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <img id="preview-foto-edit-tim" src="" alt="Preview Foto Anggota" class="h-32 w-24 object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm bg-white shrink-0">
+                    <div class="text-xs text-gray-500 leading-relaxed space-y-2">
+                        <p id="preview-caption-edit-tim">Foto saat ini. Pilih rasio di atas atau klik tombol di bawah untuk mengatur crop &amp; posisi wajah.</p>
+                        <button type="button" id="btn-crop-existing-edit-tim" onclick="cropCurrentEditPhoto()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#254261] hover:bg-[#1a2f45] text-white text-xs font-semibold rounded-lg transition shadow-sm">
+                            <i class="fas fa-crop-alt"></i> Crop / Sesuaikan Foto Ini
+                        </button>
+                    </div>
+                </div>
+
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="file"
                            id="input-foto-edit-tim"
@@ -502,8 +557,9 @@
                            data-preview-id="preview-foto-edit-tim"
                            data-wrapper-id="preview-wrapper-edit-tim"
                            data-recrop-id="btn-recrop-edit-tim"
+                           data-ratio-mode="edit"
                            data-aspect="0.75"
-                           data-title="Sesuaikan Foto Anggota Tim (Potret 3:4)">
+                           data-title="Sesuaikan / Crop Foto Anggota Tim">
                     <button type="button" id="btn-recrop-edit-tim" onclick="recropInput('input-foto-edit-tim')" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg transition">
                         <i class="fas fa-crop-alt mr-1"></i> Crop Ulang
                     </button>
@@ -521,6 +577,7 @@
         </form>
     </div>
 </div>
+
 <!-- MODAL CROP / PASKAN FOTO -->
 <div id="cropImageModal" class="fixed inset-0 z-[60] hidden bg-gray-900/75 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
@@ -540,11 +597,12 @@
         <div class="px-5 py-3 bg-gray-50 border-t flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-xs font-semibold text-gray-600 mr-1">Rasio:</span>
-                <button type="button" onclick="setCropAspect(4/3)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">4:3 (Slider)</button>
-                <button type="button" onclick="setCropAspect(16/9)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">16:9</button>
-                <button type="button" onclick="setCropAspect(3/4)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">3:4 (Potret Tim)</button>
-                <button type="button" onclick="setCropAspect(1)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">1:1</button>
-                <button type="button" onclick="setCropAspect(NaN)" class="crop-aspect-btn px-2.5 py-1 text-xs font-medium rounded border bg-white hover:bg-gray-100">Bebas</button>
+                <button type="button" data-ratio-key="1/1" onclick="setCropAspect(1, '1/1')" class="crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border bg-white hover:bg-gray-100">1:1</button>
+                <button type="button" data-ratio-key="3/4" onclick="setCropAspect(3/4, '3/4')" class="crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border bg-white hover:bg-gray-100">3:4</button>
+                <button type="button" data-ratio-key="4/5" onclick="setCropAspect(4/5, '4/5')" class="crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border bg-white hover:bg-gray-100">4:5</button>
+                <button type="button" data-ratio-key="4/3" onclick="setCropAspect(4/3, '4/3')" class="crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border bg-white hover:bg-gray-100">4:3</button>
+                <button type="button" data-ratio-key="16/9" onclick="setCropAspect(16/9, '16/9')" class="crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border bg-white hover:bg-gray-100">16:9</button>
+                <button type="button" data-ratio-key="auto" onclick="setCropAspect(NaN, 'auto')" class="crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border bg-white hover:bg-gray-100">Bebas</button>
             </div>
 
             <div class="flex items-center gap-1.5">
@@ -557,7 +615,7 @@
         </div>
 
         <div class="px-5 py-3 bg-white border-t flex items-center justify-between gap-2">
-            <p class="text-xs text-gray-500">Geser atau zoom gambar untuk mempaskan area yang tampil.</p>
+            <p class="text-xs text-gray-500">Pilih rasio (1:1, 3:4, dll), geser atau zoom gambar, lalu klik Terapkan Foto.</p>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="cancelCropModal()" class="px-4 py-2 text-sm border rounded-lg hover:bg-gray-50">Batal</button>
                 <button type="button" onclick="applyCropImage()" class="px-5 py-2 text-sm bg-[#254261] hover:bg-[#1a2f45] text-white font-bold rounded-lg shadow-sm">
@@ -569,6 +627,15 @@
 </div>
 
 <script>
+    const TEAM_RATIO_CONFIG = {
+        '1/1':  { aspect: '1',      previewClass: 'w-28 h-28' },
+        '3/4':  { aspect: '0.75',   previewClass: 'w-24 h-32' },
+        '4/5':  { aspect: '0.8',    previewClass: 'w-24 h-[120px]' },
+        '4/3':  { aspect: '1.3333', previewClass: 'w-32 h-24' },
+        '16/9': { aspect: '1.7778', previewClass: 'w-36 h-20' },
+        'auto': { aspect: 'NaN',    previewClass: 'max-w-[8rem] max-h-32 w-auto h-auto' },
+    };
+
     function openModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.remove('hidden');
@@ -577,6 +644,36 @@
     function closeModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
+    }
+
+    function setTeamRatio(mode, ratioKey) {
+        const key = TEAM_RATIO_CONFIG[ratioKey] ? ratioKey : '3/4';
+        const cfg = TEAM_RATIO_CONFIG[key];
+
+        const hidden = document.getElementById(mode + '_rasio_foto');
+        if (hidden) hidden.value = key;
+
+        const fileInput = document.getElementById('input-foto-' + mode + '-tim');
+        if (fileInput) fileInput.dataset.aspect = cfg.aspect;
+
+        const previewImg = document.getElementById('preview-foto-' + mode + '-tim');
+        if (previewImg) {
+            previewImg.className = cfg.previewClass + ' object-cover object-[50%_22%] rounded-xl border border-gray-200 shadow-sm bg-white shrink-0 transition-all';
+        }
+
+        document.querySelectorAll('.js-ratio-pill[data-mode="' + mode + '"]').forEach(function (btn) {
+            const active = btn.getAttribute('data-ratio') === key;
+            btn.className = 'js-ratio-pill px-2 py-1 text-[11px] font-semibold rounded-md border transition ' + (
+                active
+                    ? 'bg-[#254261] text-white border-[#254261] shadow-sm'
+                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-100'
+            );
+        });
+    }
+
+    function openTambahModal() {
+        setTeamRatio('tambah', document.getElementById('tambah_rasio_foto')?.value || '3/4');
+        openModal('tambahModal');
     }
 
     function openEditModal(btn) {
@@ -588,15 +685,23 @@
         document.getElementById('edit_tiktok').value = btn.getAttribute('data-tiktok') || '';
         document.getElementById('editForm').action = "{{ url('admin/tentang-kami/tim') }}/" + btn.getAttribute('data-id');
 
+        const savedRatio = btn.getAttribute('data-rasio') || '3/4';
+        const hasRealFoto = btn.getAttribute('data-has-foto') === '1';
+
         const editInput = document.getElementById('input-foto-edit-tim');
         const editWrap  = document.getElementById('preview-wrapper-edit-tim');
         const editImg   = document.getElementById('preview-foto-edit-tim');
         const editBtn   = document.getElementById('btn-recrop-edit-tim');
+        const cropNowBtn = document.getElementById('btn-crop-existing-edit-tim');
 
         if (editInput) editInput.value = '';
         if (editBtn) editBtn.classList.add('hidden');
+        if (typeof originalFilesStore !== 'undefined') {
+            delete originalFilesStore['input-foto-edit-tim'];
+        }
 
-        // Ambil thumbnail foto dari baris tabel agar tidak menduplikasi base64 di atribut data-*
+        setTeamRatio('edit', savedRatio);
+
         const rowThumb = btn.closest('tr')?.querySelector('.js-tim-thumb');
         const currentPhoto = rowThumb ? rowThumb.getAttribute('src') : '';
 
@@ -610,19 +715,32 @@
             }
         }
 
+        if (cropNowBtn) {
+            cropNowBtn.classList.toggle('hidden', !hasRealFoto);
+        }
+
         openModal('editModal');
     }
 
+    document.addEventListener('DOMContentLoaded', function () {
+        setTeamRatio('tambah', document.getElementById('tambah_rasio_foto')?.value || '3/4');
+        setTeamRatio('edit', '3/4');
+    });
+
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+            const cropModal = document.getElementById('cropImageModal');
+            if (cropModal && !cropModal.classList.contains('hidden')) {
+                cancelCropModal();
+                return;
+            }
             closeModal('tambahModal');
             closeModal('editModal');
         }
     });
 
-    // Buka kembali form tambah tim jika ada error validasi saat Tambah
     @if ($errors->any() && !old('_method') && old('nama'))
-        openModal('tambahModal');
+        openTambahModal();
     @endif
 </script>
 @endsection
@@ -632,7 +750,30 @@
 <script>
     let activeCropper = null;
     let activeFileInput = null;
-    let originalFilesStore = {}; // Simpan file asli per input ID agar bisa "Crop Ulang"
+    let currentCropRatioKey = '3/4';
+    window.originalFilesStore = window.originalFilesStore || {};
+    const originalFilesStore = window.originalFilesStore;
+
+    function detectRatioKeyFromNumber(num) {
+        if (isNaN(num)) return 'auto';
+        if (Math.abs(num - 1) < 0.02) return '1/1';
+        if (Math.abs(num - 0.75) < 0.02) return '3/4';
+        if (Math.abs(num - 0.8) < 0.02) return '4/5';
+        if (Math.abs(num - 4 / 3) < 0.03) return '4/3';
+        if (Math.abs(num - 16 / 9) < 0.03) return '16/9';
+        return 'auto';
+    }
+
+    function highlightCropAspectButton(ratioKey) {
+        document.querySelectorAll('#cropImageModal .crop-aspect-btn').forEach(function (btn) {
+            const active = btn.getAttribute('data-ratio-key') === ratioKey;
+            btn.className = 'crop-aspect-btn px-2.5 py-1 text-xs font-semibold rounded border transition ' + (
+                active
+                    ? 'bg-[#254261] text-white border-[#254261]'
+                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'
+            );
+        });
+    }
 
     document.querySelectorAll('.js-crop-input').forEach(function (input) {
         input.addEventListener('change', function (e) {
@@ -657,6 +798,30 @@
         openCropModalForInput(input, file);
     }
 
+    async function cropCurrentEditPhoto() {
+        const input = document.getElementById('input-foto-edit-tim');
+        const imgEl = document.getElementById('preview-foto-edit-tim');
+        if (!input || !imgEl || !imgEl.src) return;
+
+        if (originalFilesStore[input.id]) {
+            openCropModalForInput(input, originalFilesStore[input.id]);
+            return;
+        }
+
+        try {
+            const response = await fetch(imgEl.src);
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const blob = await response.blob();
+            const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
+            const ext = mime.includes('png') ? '.png' : (mime.includes('webp') ? '.webp' : '.jpg');
+            const file = new File([blob], 'foto-anggota' + ext, { type: mime, lastModified: Date.now() });
+            originalFilesStore[input.id] = file;
+            openCropModalForInput(input, file);
+        } catch (err) {
+            alert('Foto saat ini tidak dapat dimuat ke editor crop. Silakan pilih file foto dari perangkat.');
+        }
+    }
+
     function openCropModalForInput(input, file) {
         activeFileInput = input;
         const modal = document.getElementById('cropImageModal');
@@ -677,12 +842,14 @@
 
             const aspectAttr = parseFloat(input.dataset.aspect);
             const initialAspect = isNaN(aspectAttr) ? NaN : aspectAttr;
+            currentCropRatioKey = detectRatioKeyFromNumber(initialAspect);
+            highlightCropAspectButton(currentCropRatioKey);
 
-                        activeCropper = new Cropper(img, {
+            activeCropper = new Cropper(img, {
                 aspectRatio: initialAspect,
-                viewMode: 0,
+                viewMode: 1,
                 dragMode: 'move',
-                autoCropArea: 0.85,
+                autoCropArea: 0.9,
                 responsive: true,
                 background: false,
                 guides: true,
@@ -694,7 +861,9 @@
         reader.readAsDataURL(file);
     }
 
-    function setCropAspect(ratio) {
+    function setCropAspect(ratio, ratioKey) {
+        currentCropRatioKey = ratioKey || detectRatioKeyFromNumber(ratio);
+        highlightCropAspectButton(currentCropRatioKey);
         if (activeCropper) {
             activeCropper.setAspectRatio(ratio);
         }
@@ -721,6 +890,8 @@
         if (!activeCropper || !activeFileInput) return;
 
         const input = activeFileInput;
+        const ratioMode = input.dataset.ratioMode || '';
+        const selectedRatioKey = currentCropRatioKey;
         const origFile = originalFilesStore[input.id] || (input.files && input.files[0]);
         const origType = origFile ? origFile.type : 'image/jpeg';
         const isTransparentType = ['image/png', 'image/webp', 'image/gif'].includes(origType);
@@ -728,8 +899,8 @@
         const outExt  = isTransparentType ? '.png' : '.jpg';
 
         const canvasOpts = {
-            maxWidth: 800,
-            maxHeight: 800,
+            maxWidth: 1000,
+            maxHeight: 1000,
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high',
         };
@@ -759,13 +930,16 @@
             const recropBtn = document.getElementById(input.dataset.recropId);
 
             if (previewEl) {
-                previewEl.src = usedCanvas.toDataURL(outMime, isTransparentType ? undefined : 0.85);
+                previewEl.src = usedCanvas.toDataURL(outMime, isTransparentType ? undefined : 0.86);
             }
             if (wrapperEl) {
                 wrapperEl.classList.remove('hidden');
             }
             if (recropBtn) {
                 recropBtn.classList.remove('hidden');
+            }
+            if (ratioMode) {
+                setTeamRatio(ratioMode, selectedRatioKey);
             }
 
             cancelCropModal();
@@ -774,8 +948,8 @@
         canvas.toBlob(function (blob) {
             if (blob && blob.size > 850 * 1024 && isTransparentType) {
                 const smallCanvas = activeCropper.getCroppedCanvas({
-                    maxWidth: 520,
-                    maxHeight: 520,
+                    maxWidth: 640,
+                    maxHeight: 640,
                     imageSmoothingEnabled: true,
                     imageSmoothingQuality: 'high',
                 });
@@ -787,7 +961,7 @@
                 }
             }
             finalizeBlob(blob, canvas);
-        }, outMime, isTransparentType ? undefined : 0.85);
+        }, outMime, isTransparentType ? undefined : 0.86);
     }
 </script>
 @endpush

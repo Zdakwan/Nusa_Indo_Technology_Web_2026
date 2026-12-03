@@ -145,6 +145,19 @@
                     $ghUrl = $safeUrl($anggota->github ?? null);
                     $ttUrl = $safeUrl($anggota->tiktok ?? null);
                     $hasAnySocial = (bool) ($igUrl || $liUrl || $ghUrl || $ttUrl);
+
+                    $ratioKey = (string) ($anggota->rasio_foto ?? '3/4');
+                    $ratioClass = match ($ratioKey) {
+                        '1/1'  => 'aspect-square',
+                        '4/5'  => 'aspect-[4/5]',
+                        '4/3'  => 'aspect-[4/3]',
+                        '16/9' => 'aspect-video',
+                        'auto' => 'aspect-auto min-h-[260px]',
+                        default => 'aspect-[3/4]',
+                    };
+                    $imgFitClass = $ratioKey === 'auto'
+                        ? 'nit-team-photo w-full h-auto max-h-[420px] object-cover object-[50%_22%]'
+                        : 'nit-team-photo w-full h-full object-cover object-[50%_22%]';
                 @endphp
 
                 <article
@@ -156,12 +169,12 @@
                     onclick="nitToggleTeamCard(this, event)"
                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nitToggleTeamCard(this,event);}"
                 >
-                    <div class="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-br from-[#1b314a] via-[#254261] to-[#0f2136]">
+                    <div class="relative {{ $ratioClass }} w-full overflow-hidden bg-gradient-to-br from-[#1b314a] via-[#254261] to-[#0f2136]">
                         <img
                             src="{{ $photoUrl }}"
                             alt="{{ $anggota->nama }}"
                             loading="lazy"
-                            class="nit-team-photo w-full h-full object-cover object-[50%_22%]"
+                            class="{{ $imgFitClass }}"
                         >
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b192b]/95 via-[#0b192b]/35 to-transparent"></div>
 
