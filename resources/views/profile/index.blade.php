@@ -23,7 +23,24 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6 flex items-center">
         <div class="w-32 h-32 rounded-full overflow-hidden bg-gray-100 border-4 border-gray-50 flex items-center justify-center flex-shrink-0">
             @if($client->avatar)
-                <img src="{{ asset('storage/' . $client->avatar) }}" alt="Foto Profil" class="w-full h-full object-cover">
+                @php
+                        $rawAvIdx = trim((string) ($client->avatar ?? ''));
+                        if ($rawAvIdx === '') {
+                            $avIdxUrl = '';
+                        } elseif (str_starts_with($rawAvIdx, 'data:') || preg_match('/^https?:\/\//i', $rawAvIdx)) {
+                            $avIdxUrl = $rawAvIdx;
+                        } else {
+                            $cleanAvIdx = ltrim($rawAvIdx, '/');
+                            if (str_starts_with($cleanAvIdx, 'storage/') || str_starts_with($cleanAvIdx, 'images/')) {
+                                $avIdxUrl = asset($cleanAvIdx);
+                            } elseif (str_starts_with($cleanAvIdx, 'avatars/') && is_file(public_path('images/' . $cleanAvIdx))) {
+                                $avIdxUrl = asset('images/' . $cleanAvIdx);
+                            } else {
+                                $avIdxUrl = asset('storage/' . $cleanAvIdx);
+                            }
+                        }
+                    @endphp
+                    <img src="{{ $avIdxUrl }}" alt="Foto Profil" onerror="this.remove();" class="w-full h-full object-cover">
             @else
                 <i class="fas fa-user text-6xl text-gray-300 mt-4"></i>
             @endif

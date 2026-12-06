@@ -47,11 +47,30 @@
 
                 <div class="w-48 h-48 rounded-full overflow-hidden bg-gray-100 border-4 border-gray-50 flex items-center justify-center mb-6 relative group">
 
-                    @if($client->avatar)
+                    @php
+                        $rawAvatar = trim((string) ($client->avatar ?? ''));
+                        $avatarSrc = null;
+                        if ($rawAvatar !== '') {
+                            if (str_starts_with($rawAvatar, 'data:') || preg_match('/^https?:\/\//i', $rawAvatar)) {
+                                $avatarSrc = $rawAvatar;
+                            } else {
+                                $cleanAv = ltrim($rawAvatar, '/');
+                                if (str_starts_with($cleanAv, 'storage/') || str_starts_with($cleanAv, 'images/')) {
+                                    $avatarSrc = asset($cleanAv);
+                                } elseif (str_starts_with($cleanAv, 'avatars/') && is_file(public_path('images/' . $cleanAv))) {
+                                    $avatarSrc = asset('images/' . $cleanAv);
+                                } else {
+                                    $avatarSrc = asset('storage/' . $cleanAv);
+                                }
+                            }
+                        }
+                    @endphp
+                    @if($avatarSrc)
                         <img
                             id="avatar-preview"
-                            src="{{ asset('storage/' . $client->avatar) }}"
+                            src="{{ $avatarSrc }}"
                             alt="Foto Profil"
+                            onerror="this.classList.add('hidden'); document.getElementById('avatar-icon')?.classList.remove('hidden');"
                             class="w-full h-full object-cover">
 
                         <i

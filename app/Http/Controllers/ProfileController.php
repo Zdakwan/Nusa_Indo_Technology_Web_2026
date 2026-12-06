@@ -145,7 +145,7 @@ class ProfileController extends Controller
         */
 
         if ($request->hasFile('avatar')) {
-            $newAvatar = $request->file('avatar')->store('avatars', 'public');
+            $newAvatar = $this->storeAvatarFile($request->file('avatar'));
 
             if (!$newAvatar) {
                 return back()->withInput()->withErrors(['avatar' => 'Foto gagal disimpan. Silakan coba kembali.']);
@@ -207,5 +207,51 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profile.edit')->with('success', 'Foto profil berhasil dihapus!');
+    }
+
+    private function storeAvatarFile($file): ?string
+    {
+        $path = $file->store('avatars', 'public');
+        if (!$path) {
+            return null;
+        }
+
+        try {
+            $filename = basename($path);
+            $targetDir = public_path('images/avatars');
+            if (!is_dir($targetDir)) {
+                @mkdir($targetDir, 0775, true);
+            }
+            if (is_dir($targetDir) && is_readable($file->getRealPath())) {
+                @copy($file->getRealPath(), $targetDir . DIRECTORY_SEPARATOR . $filename);
+            }
+        } catch (\Throwable $e) {
+            // Abaikan kegagalan salinan tambahan
+        }
+
+        return $path;
+    }
+
+    private function deleteAvatarFile(?string $avatar): void
+    {
+        $val = trim((string) $avatar);
+        if ($val === '' || str_starts_with($val, 'data:') || preg_match('/^https?:\/\//i', $val)) {
+            return;
+        }
+
+        $clean = ltrim($val, '/');
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, 8);
+        }
+
+        if (Storage::disk('public')->exists($clean)) {
+            Storage::disk('public')->delete($clean);
+        }
+
+        $filename = basename($clean);
+        $publicImg = public_path('images/avatars/' . $filename);
+        if (is_file($publicImg)) {
+            @unlink($publicImg);
+        }
     }
 }
