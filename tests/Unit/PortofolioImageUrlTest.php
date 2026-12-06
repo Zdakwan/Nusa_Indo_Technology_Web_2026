@@ -24,7 +24,7 @@ class PortofolioImageUrlTest extends TestCase
         return $file;
     }
 
-    public function test_new_upload_uses_the_media_route(): void
+    public function test_new_upload_uses_the_public_images_url(): void
     {
         $file = $this->writePublicImage('foto-baru.png');
 
@@ -33,7 +33,7 @@ class PortofolioImageUrlTest extends TestCase
             $portofolio->gambar = 'images/portofolio/foto-baru.png';
 
             $this->assertSame(
-                route('portofolio.image.show', ['filename' => 'foto-baru.png']),
+                asset('images/portofolio/foto-baru.png'),
                 $portofolio->gambar_url
             );
         } finally {
@@ -41,7 +41,7 @@ class PortofolioImageUrlTest extends TestCase
         }
     }
 
-    public function test_legacy_path_uses_media_route_when_public_copy_exists(): void
+    public function test_legacy_path_uses_public_images_url_when_copy_exists(): void
     {
         $file = $this->writePublicImage('legacy-copy.png');
 
@@ -50,7 +50,7 @@ class PortofolioImageUrlTest extends TestCase
             $portofolio->gambar = 'portofolio/legacy-copy.png';
 
             $this->assertSame(
-                route('portofolio.image.show', ['filename' => 'legacy-copy.png']),
+                asset('images/portofolio/legacy-copy.png'),
                 $portofolio->gambar_url
             );
         } finally {

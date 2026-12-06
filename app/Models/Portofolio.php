@@ -51,13 +51,22 @@ class Portofolio extends Model
         if (str_starts_with($clean, 'images/') || str_starts_with($clean, 'portofolio/')) {
             $filename = basename($clean);
 
-            $inStorage = Storage::disk('public')->exists('portofolio/' . $filename);
-            $inPublicImages = is_file(public_path('images/portofolio/' . $filename));
+            // Prioritas utama: gambar di public/images/portofolio bisa diakses
+            // langsung tanpa route atau symlink, jadi tetap tampil walau cache
+            // konfigurasi/rute di server belum dibersihkan.
+            if (is_file(public_path('images/portofolio/' . $filename))) {
+                return asset('images/portofolio/' . $filename);
+            }
 
-            // Alirkan lewat route media agar tidak bergantung pada lokasi
-            // document root maupun symlink public/storage.
-            if ($inStorage || $inPublicImages) {
-                return route('portofolio.image.show', ['filename' => $filename]);
+            // Gambar lama yang hanya ada di storage/app/public. Pakai URL
+            // literal agar tidak error kalau rute belum terdaftar di cache.
+            if (Storage::disk('public')->exists('portofolio/' . $filename)) {
+                return url('/media/portofolio/' . rawurlencode($filename));
+            }
+
+            // Gambar lama yang sudah ada di public/storage/portofolio.
+            if (is_file(public_path('storage/portofolio/' . $filename))) {
+                return asset('storage/portofolio/' . $filename);
             }
 
             return str_starts_with($clean, 'images/')
