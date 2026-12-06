@@ -31,16 +31,16 @@ class PortofolioController extends Controller
             'rating'       => 'required|numeric|min:1|max:5',
             'fitur_utama'  => 'nullable|string',
             'teknologi'    => 'nullable|string|max:255',
-            'gambar'       => 'nullable|image|mimes:png,jpg,jpeg,gif,bmp|max:2048',
+            'gambar'       => 'nullable|image|mimes:png,jpg,jpeg,gif,bmp,webp|max:5120',
         ], [
             'gambar.min'   => 'Gagal: Ukuran gambar terlalu kecil. Maksimal 2 MB.',
-            'gambar.max'   => 'Gagal: Ukuran gambar terlalu besar. Maksimal 2 MB.',
-            'gambar.mimes' => 'Format gambar harus berupa: png, jpg, jpeg, gif, atau bmp.',
+            'gambar.max'   => 'Gagal: Ukuran gambar terlalu besar. Maksimal 5 MB.',
+            'gambar.mimes' => 'Format gambar harus berupa: png, jpg, jpeg, gif, bmp, atau webp.',
             'gambar.image' => 'File yang diunggah harus berupa gambar.',
         ]);
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('portofolio', 'public');
+            $data['gambar'] = $this->storePortfolioImage($request->file('gambar'));
         } else {
             unset($data['gambar']);
         }
@@ -65,19 +65,17 @@ class PortofolioController extends Controller
             'rating'       => 'required|numeric|min:1|max:5',
             'fitur_utama'  => 'nullable|string',
             'teknologi'    => 'nullable|string|max:255',
-            'gambar'       => 'nullable|image|mimes:png,jpg,jpeg,gif,bmp|max:2048',
+            'gambar'       => 'nullable|image|mimes:png,jpg,jpeg,gif,bmp,webp|max:5120',
         ], [
             'gambar.min'   => 'Gagal: Ukuran gambar terlalu kecil. Maksimal 2 MB.',
-            'gambar.max'   => 'Gagal: Ukuran gambar terlalu besar. Maksimal 2 MB.',
-            'gambar.mimes' => 'Format gambar harus berupa: png, jpg, jpeg, gif, atau bmp.',
+            'gambar.max'   => 'Gagal: Ukuran gambar terlalu besar. Maksimal 5 MB.',
+            'gambar.mimes' => 'Format gambar harus berupa: png, jpg, jpeg, gif, bmp, atau webp.',
             'gambar.image' => 'File yang diunggah harus berupa gambar.',
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($portofolio->gambar && Storage::disk('public')->exists($portofolio->gambar)) {
-                Storage::disk('public')->delete($portofolio->gambar);
-            }
-            $data['gambar'] = $request->file('gambar')->store('portofolio', 'public');
+            $this->deletePortfolioImage($portofolio->gambar);
+            $data['gambar'] = $this->storePortfolioImage($request->file('gambar'));
         } else {
             unset($data['gambar']);
         }
@@ -120,5 +118,48 @@ class PortofolioController extends Controller
         }
 
         return redirect()->back()->with('success', count($request->ids) . ' portofolio berhasil dihapus beserta file gambarnya.');
+    }
+
+    private function storePortfolioImage($file): string
+    {
+        $path = $file->store('portofolio', 'public');
+
+        // Salin juga ke public/images/portofolio agar tetap aman jika symlink storage bermasalah
+        try {
+            $filename = basename($path);
+            $targetDir = public_path('images/portofolio');
+            if (!is_dir($targetDir)) {
+                @mkdir($targetDir, 0775, true);
+            }
+            if (is_dir($targetDir) && is_readable($file->getRealPath())) {
+                @copy($file->getRealPath(), $targetDir . DIRECTORY_SEPARATOR . $filename);
+            }
+        } catch (\Throwable $e) {
+            // Abaikan kegagalan salinan tambahan
+        }
+
+        return $path;
+    }
+
+    private function deletePortfolioImage(?string $gambar): void
+    {
+        $val = trim((string) $gambar);
+        if ($val === '' || str_starts_with($val, 'data:') || preg_match('/^https?:\/\//i', $val)) {
+            return;
+        }
+
+        $clean = ltrim($val, '/');
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, 8);
+        }
+
+        if (Storage::disk('public')->exists($clean)) {
+            Storage::disk('public')->delete($clean);
+        }
+
+        $altPublic = public_path('images/' . ltrim(str_replace('portofolio/', 'portofolio/', $clean), '/'));
+        if (is_file($altPublic)) {
+            @unlink($altPublic);
+        }
     }
 }
