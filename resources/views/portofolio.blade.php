@@ -56,27 +56,9 @@
                     <div class="portfolio-item bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 overflow-hidden flex flex-col group" data-category="{{ strtolower($kategoriLabel) }}">
 
                         <!-- Header Gambar -->
-                        @php
-                            $rawGambar = trim((string) ($item->gambar ?? ''));
-                            $gambarUrl = null;
-                            if ($rawGambar !== '') {
-                                if (str_starts_with($rawGambar, 'data:') || preg_match('/^https?:\/\//i', $rawGambar)) {
-                                    $gambarUrl = $rawGambar;
-                                } else {
-                                    $cleanGambar = ltrim($rawGambar, '/');
-                                    if (str_starts_with($cleanGambar, 'storage/')) {
-                                        $gambarUrl = asset($cleanGambar);
-                                    } elseif (str_starts_with($cleanGambar, 'images/')) {
-                                        $gambarUrl = asset($cleanGambar);
-                                    } else {
-                                        $gambarUrl = asset('storage/' . $cleanGambar);
-                                    }
-                                }
-                            }
-                        @endphp
                         <div class="relative h-64 bg-nusaNavy overflow-hidden">
-                            @if($gambarUrl)
-                                <img src="{{ $gambarUrl }}" alt="{{ $item->judul ?? $item->nama_proyek }}" loading="lazy"
+                            @if($item->gambar_url)
+                                <img src="{{ $item->gambar_url }}" alt="{{ $item->judul ?? $item->nama_proyek }}" loading="lazy"
                                      onerror="this.closest('.relative')?.querySelector('.nit-fallback-code')?.classList.remove('hidden'); this.remove();"
                                      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                                 <div class="nit-fallback-code hidden w-full h-full flex items-center justify-center text-nusaYellow text-5xl opacity-80">

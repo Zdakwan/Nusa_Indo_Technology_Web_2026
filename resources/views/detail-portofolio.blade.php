@@ -19,7 +19,7 @@
             <!-- Foto Utama Proyek (Dinamis dari Database) -->
             <div class="detail-banner-img">
                 @if($portofolio->gambar)
-                    <img src="{{ asset('storage/' . $portofolio->gambar) }}" alt="{{ $portofolio->judul }}" class="w-full h-full object-cover">
+                    <img src="{{ $portofolio->gambar_url }}" alt="{{ $portofolio->judul }}" class="w-full h-full object-cover">
                 @else
                     <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">
                         <i class="fas fa-image text-5xl"></i>
@@ -170,7 +170,7 @@
                     <div class="portfolio-card">
                         <div class="card-img-wrap">
                             @if($item->gambar)
-                                <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->judul }}" class="w-full h-full object-cover">
+                                <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" class="w-full h-full object-cover">
                             @else
                                 <div class="w-full h-full bg-gray-200 flex items-center justify-center">
                                     <i class="fas fa-image text-gray-400 text-3xl"></i>

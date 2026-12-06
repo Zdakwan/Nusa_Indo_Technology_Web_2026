@@ -76,7 +76,7 @@
                     </td>
                     <td class="px-6 py-4 text-center">
                         @if($item->gambar)
-                            <img src="{{ asset('storage/' . $item->gambar) }}" class="w-16 h-12 object-cover rounded shadow-sm mx-auto">
+                            <img src="{{ $item->gambar_url }}" class="w-16 h-12 object-cover rounded shadow-sm mx-auto">
                         @else
                             <div class="w-16 h-12 bg-gray-100 rounded flex items-center justify-center mx-auto text-gray-400"><i class="fas fa-image"></i></div>
                         @endif
@@ -168,7 +168,7 @@
                 <div class="col-span-2">
                     <label class="block text-sm mb-1">Gambar</label>
                     <input type="file" name="gambar" class="w-full border rounded-lg p-1">
-                    <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 2 MB. Format: JPG, PNG, GIF, BMP.</p>
+                    <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 5 MB. Format: JPG, PNG, GIF, BMP, WEBP.</p>
                     @error('gambar')
                         <span class="text-red-500 text-xs mt-1 block font-bold">{{ $message }}</span>
                     @enderror
@@ -224,7 +224,7 @@
                 <div class="col-span-2">
                     <label class="block text-sm mb-1">Gambar Baru (Opsional)</label>
                     <input type="file" name="gambar" class="w-full border rounded-lg p-1 text-sm text-gray-500">
-                    <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 2 MB. Format: JPG, PNG, GIF, BMP.</p>
+                    <p class="mt-1 text-xs text-red-500 font-medium">*Ukuran maksimal 5 MB. Format: JPG, PNG, GIF, BMP, WEBP.</p>
                     @error('gambar')
                         <span class="text-red-500 text-xs mt-1 block font-bold">{{ $message }}</span>
                     @enderror

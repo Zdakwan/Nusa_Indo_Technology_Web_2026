@@ -118,15 +118,15 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
                 @forelse($portofolio ?? [] as $porto)
                     @php
-                        $imagePath = $porto->gambar ?? $porto->foto ?? null;
+                        $imageUrl = $porto->gambar_url;
                         $judulProyek = $porto->judul ?? $porto->nama_proyek ?? 'Proyek IT';
                     @endphp
 
                     <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col group">
                         <div class="aspect-video sm:aspect-auto sm:h-52 bg-nusaNavy relative flex items-center justify-center overflow-hidden">
-                            @if(!empty($imagePath))
+                            @if($imageUrl)
                                 <img
-                                    src="{{ asset('storage/' . ltrim($imagePath, '/')) }}"
+                                    src="{{ $imageUrl }}"
                                     alt="{{ $judulProyek }}"
                                     loading="lazy"
                                     onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"

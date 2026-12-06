@@ -53,6 +53,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProyekClientController;
+use App\Http\Controllers\PortofolioImageController;
 
 // --- Controller Admin ---
 use App\Http\Controllers\AdminAuthController;
@@ -209,6 +210,11 @@ Route::get('/ensiklopedia/{id}', [PublicController::class, 'detailEnsiklopedia']
 
 Route::get('/pelatihan', [PublicController::class, 'pelatihan'])->name('pelatihan.index');
 Route::get('/pelatihan/{id}', [PublicController::class, 'detailPelatihan'])->name('pelatihan.detail');
+
+// Menyajikan gambar portofolio lama dari storage/app/public tanpa symlink public/storage.
+Route::get('/media/portofolio/{filename}', [PortofolioImageController::class, 'show'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('portofolio.image.show');
 
 /*
 |--------------------------------------------------------------------------
