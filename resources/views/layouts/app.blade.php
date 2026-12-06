@@ -247,12 +247,34 @@
                 </div>
 
                 <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border border-gray-300">
-                    @if (Auth::guard('client')->user() && Auth::guard('client')->user()->avatar)
+                    @php
+                        $navClient = Auth::guard('client')->user();
+                        $rawNavAv = trim((string) ($navClient->avatar ?? ''));
+                        $navAvUrl = null;
+                        if ($navClient && $rawNavAv !== '') {
+                            if (str_starts_with($rawNavAv, 'data:') || preg_match('/^https?:\/\//i', $rawNavAv)) {
+                                $navAvUrl = $rawNavAv;
+                            } else {
+                                $cleanNavAv = ltrim($rawNavAv, '/');
+                                if (str_starts_with($cleanNavAv, 'storage/') || str_starts_with($cleanNavAv, 'images/')) {
+                                    $navAvUrl = asset($cleanNavAv);
+                                } elseif (str_starts_with($cleanNavAv, 'avatars/') && is_file(public_path('images/' . $cleanNavAv))) {
+                                    $navAvUrl = asset('images/' . $cleanNavAv);
+                                } else {
+                                    $navAvUrl = asset('storage/' . $cleanNavAv);
+                                }
+                            }
+                        }
+                    @endphp
+                    @if ($navAvUrl)
                         <img
-                            src="{{ asset('storage/' . Auth::guard('client')->user()->avatar) }}"
+                            src="{{ $navAvUrl }}"
                             alt="Avatar"
-                            class="w-full h-full object-cover"
-                        >
+                            onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
+                            class="w-10 h-10 rounded-full object-cover border border-gray-300">
+                        <div class="hidden w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 border border-gray-300">
+                            <i class="fas fa-user text-sm"></i>
+                        </div>
                     @else
                         <i class="fas fa-user text-gray-400 text-xl mt-2"></i>
                     @endif
