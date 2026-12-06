@@ -2,35 +2,57 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\Admin\PortofolioController;
 use App\Models\Portofolio;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PortofolioImageUrlTest extends TestCase
 {
-    public function test_new_upload_path_uses_the_public_images_folder(): void
-    {
-        $portofolio = new Portofolio();
-        $portofolio->gambar = 'images/portofolio/foto-baru.png';
-
-        $this->assertSame(asset('images/portofolio/foto-baru.png'), $portofolio->gambar_url);
-    }
-
-    public function test_legacy_path_prefers_the_copy_in_public_images(): void
+    private function writePublicImage(string $filename, string $contents = 'test'): string
     {
         $directory = public_path('images/portofolio');
-        $file = $directory . DIRECTORY_SEPARATOR . 'legacy-copy.png';
 
         if (! is_dir($directory)) {
             mkdir($directory, 0775, true);
         }
-        file_put_contents($file, 'test');
+
+        $file = $directory . DIRECTORY_SEPARATOR . $filename;
+        file_put_contents($file, $contents);
+
+        return $file;
+    }
+
+    public function test_new_upload_uses_the_media_route(): void
+    {
+        $file = $this->writePublicImage('foto-baru.png');
+
+        try {
+            $portofolio = new Portofolio();
+            $portofolio->gambar = 'images/portofolio/foto-baru.png';
+
+            $this->assertSame(
+                route('portofolio.image.show', ['filename' => 'foto-baru.png']),
+                $portofolio->gambar_url
+            );
+        } finally {
+            @unlink($file);
+        }
+    }
+
+    public function test_legacy_path_uses_media_route_when_public_copy_exists(): void
+    {
+        $file = $this->writePublicImage('legacy-copy.png');
 
         try {
             $portofolio = new Portofolio();
             $portofolio->gambar = 'portofolio/legacy-copy.png';
 
-            $this->assertSame(asset('images/portofolio/legacy-copy.png'), $portofolio->gambar_url);
+            $this->assertSame(
+                route('portofolio.image.show', ['filename' => 'legacy-copy.png']),
+                $portofolio->gambar_url
+            );
         } finally {
             @unlink($file);
         }
@@ -75,12 +97,26 @@ class PortofolioImageUrlTest extends TestCase
         }
     }
 
+    public function test_media_route_serves_public_image_when_storage_copy_is_missing(): void
+    {
+        $contents = "\x89PNG\r\n\x1A\npublic-image";
+        $file = $this->writePublicImage('public-only.png', $contents);
+
+        try {
+            $this->get(route('portofolio.image.show', ['filename' => 'public-only.png']))
+                ->assertOk()
+                ->assertHeader('X-Content-Type-Options', 'nosniff');
+        } finally {
+            @unlink($file);
+        }
+    }
+
     public function test_upload_is_saved_inside_public_images(): void
     {
-        $controller = new \App\Http\Controllers\Admin\PortofolioController();
+        $controller = new PortofolioController();
         $method = new \ReflectionMethod($controller, 'storePortfolioImage');
 
-        $file = \Illuminate\Http\UploadedFile::fake()->image('foto-portofolio.jpg', 120, 120);
+        $file = UploadedFile::fake()->image('foto-portofolio.jpg', 120, 120);
 
         $path = $method->invoke($controller, $file);
 
